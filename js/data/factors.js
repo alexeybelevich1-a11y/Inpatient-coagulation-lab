@@ -13,7 +13,9 @@ export const CONCEPT_LABELS = {
   'doac-reversal': 'DOAC Lab Effects & Targeted Reversal',
   'uremic-platelets': 'Uremic Qualitative Platelet Dysfunction',
   'amyloid-factor-x': 'AL Amyloidosis & Acquired Factor X Deficiency',
-  'heparin-at3': 'Heparin Resistance & Antithrombin III'
+  'heparin-at3': 'Heparin Resistance & Antithrombin III',
+  'thrombin-burst': 'Thrombin Burst (IIa → V, VIII, XI & Platelets)',
+  'transfusion-thresholds': 'Platelet, PRBC & Whole Blood Thresholds'
 };
 
 export const CASCADE_FACTORS = [

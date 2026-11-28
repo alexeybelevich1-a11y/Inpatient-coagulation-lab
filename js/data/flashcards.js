@@ -295,5 +295,40 @@ export const FLASHCARDS = [
     conceptTag: 'half-lives-vitk',
     q: 'In non-bleeding hospitalized patients on warfarin with asymptomatic INR 5.0–9.0, what do guidelines recommend instead of IV Vitamin K or PCC?',
     a: '<strong>Hold 1–2 doses of warfarin</strong> and optionally give low-dose <strong>oral Vitamin K1 (1–2.5 mg PO)</strong> only if high bleeding risk — aggressive 10 mg IV Vitamin K causes days of warfarin resistance!'
+  },
+  {
+    id: 'fc-41',
+    category: 'Cascade & Factors',
+    conceptTag: 'thrombin-burst',
+    q: 'What are the 4 positive-feedback targets of Thrombin (IIa) in the "Thrombin Burst", and why does this explain severe bleeding in Hemophilia A & B?',
+    a: 'Thrombin (IIa) feeds back to activate <strong>Factor XI, Factor VIII, Factor V, and Platelets</strong> (plus FXIII).<br>Because TFPI rapidly shuts down the initial <code>TF–VIIa</code> spark, sustained fibrin formation requires the <strong>Thrombin Burst</strong> through Intrinsic Tenase (<code>IXa + VIIIa</code>)!'
+  },
+  {
+    id: 'fc-42',
+    category: 'Kinetics & Vitamin K',
+    conceptTag: 'half-lives-vitk',
+    q: 'Use the addition mnemonic from your Backbone Sheet to name all Vitamin K–dependent factors inhibited by Warfarin.',
+    a: '<strong><code>2 + 7 = 9, 10 ; + Protein C &amp; S</code></strong>.<br>Warfarin blocks VKORC1, preventing <strong>&gamma;-carboxylation</strong> so these proteins cannot bind Ca&sup2;&plus; on platelet membranes.'
+  },
+  {
+    id: 'fc-43',
+    category: 'Reversal & Products',
+    conceptTag: 'transfusion-thresholds',
+    q: 'Prophylactic platelet transfusion is indicated at <10 ×10³/µL — UNLESS the patient has one of which 4 conditions?',
+    a: '<strong>TTP, aHUS, ITP, or HIT!</strong><br>In <strong>TTP &amp; HIT</strong>, platelet transfusions precipitate arterial/microvascular thrombosis; in <strong>ITP</strong>, transfused platelets are rapidly destroyed (reserve ONLY for life-threatening CNS/GI hemorrhage).'
+  },
+  {
+    id: 'fc-44',
+    category: 'Reversal & Products',
+    conceptTag: 'transfusion-thresholds',
+    q: 'State the inpatient platelet transfusion thresholds for: (1) Central Line, (2) Lumbar Puncture (LP), (3) Major Surgery/Active Bleed, (4) Epidural, and (5) Neurosurgery.',
+    a: '&bull; <strong>Central venous line:</strong> &lt; 20k<br>&bull; <strong>Lumbar puncture (LP):</strong> &lt; 50k<br>&bull; <strong>Major non-neuraxial OR / GI bleed:</strong> &lt; 50k<br>&bull; <strong>Epidural catheter:</strong> &lt; 70–80k<br>&bull; <strong>Neurosurgery / Ocular:</strong> &lt; 100k'
+  },
+  {
+    id: 'fc-45',
+    category: 'Reversal & Products',
+    conceptTag: 'transfusion-thresholds',
+    q: 'State the hospitalist PRBC transfusion thresholds for stable inpatients, active myocardial ischemia (ACS), and acute life-threatening hemorrhage.',
+    a: '&bull; <strong>Hb &lt; 7 g/dL:</strong> Default restrictive threshold (including upper GI / variceal bleed)<br>&bull; <strong>Hb &lt; 8 g/dL:</strong> Active cardiac ischemia / ACS, cardiac or orthopedic surgery<br>&bull; <strong>Life-threatening bleed:</strong> Transfuse empirically (1:1:1 MTP or <strong>Low-Titer Group O Whole Blood</strong>) — never wait for Hb to equilibrate!'
   }
 ];

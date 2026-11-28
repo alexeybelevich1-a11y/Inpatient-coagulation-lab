@@ -937,3 +937,50 @@ kbd {
   border: 1px solid var(--border);
   color: var(--text-muted);
 }
+
+/* Interactive Backbone SVG Whiteboard */
+.bb-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+}
+
+.bb-svg {
+  width: 100%;
+  min-width: 560px;
+  max-height: 490px;
+  display: block;
+  margin: 0 auto;
+  user-select: none;
+}
+
+.bb-svg-node {
+  cursor: pointer;
+  transition: opacity 0.18s ease, filter 0.18s ease;
+}
+
+.bb-svg-node:hover circle {
+  filter: brightness(1.18);
+  stroke-width: 3px;
+}
+
+.bb-svg-node.is-dimmed {
+  opacity: 0.22;
+}
+
+.bb-svg-node.is-highlighted circle,
+.bb-svg-node.is-selected circle {
+  filter: drop-shadow(0 0 8px var(--accent));
+}
+
+@keyframes dashFlow {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+.burst-active path {
+  animation: dashFlow 0.75s linear infinite;
+}

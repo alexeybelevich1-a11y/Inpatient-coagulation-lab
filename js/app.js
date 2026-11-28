@@ -1,16 +1,29 @@
 import { CASCADE_FACTORS, AUXILIARY_FACTORS, MNEMONICS, CONCEPT_LABELS } from './data/factors.js';
+import { BACKBONE_SVG_NODES, BACKBONE_SHEET_ITEMS, GUIDED_BACKBONE_STEPS } from './data/backbone.js';
 import { MODULES } from './data/modules.js';
 import { CLINICAL_CASES } from './data/cases.js';
 import { FLASHCARDS } from './data/flashcards.js';
 import { DISORDER_MATRIX, REVERSAL_AGENTS, RANDOM_LAB_CHALLENGES } from './data/reference.js';
 import { CourseState } from './state.js';
+import { renderBackboneView } from './backboneView.js';
 
 const state = new CourseState();
 
 // Ephemeral UI View State
 const ui = {
-  tab: 'course',
+  tab: 'backbone',
   expandedModuleId: 'mod-1',
+
+  // Backbone Study Sheet
+  backbone: {
+    mode: 'blueprint', // 'blueprint' | 'blank' | 'guided' | 'kinetics'
+    overlay: 'all',
+    selectedNodeId: 'bb-f2a',
+    blankRevealed: new Set(),
+    blankGrades: {},
+    guidedIdx: 0,
+    guidedChosen: null
+  },
 
   // Cascade Trainer
   cascadeMode: 'map', // 'map' | 'quiz' | 'kinetics'
@@ -114,8 +127,8 @@ function syncHeaderBadges() {
 }
 
 function setTab(tab, opts = {}) {
-  const valid = ['course', 'cascade', 'cases', 'recall', 'lab'];
-  ui.tab = valid.includes(tab) ? tab : 'course';
+  const valid = ['backbone', 'course', 'cascade', 'cases', 'recall', 'lab'];
+  ui.tab = valid.includes(tab) ? tab : 'backbone';
   if (opts.recallFilter) {
     ui.recallFilter = opts.recallFilter;
     buildRecallQueue();
@@ -123,6 +136,9 @@ function setTab(tab, opts = {}) {
   if (opts.cascadeMode) {
     ui.cascadeMode = opts.cascadeMode;
     if (ui.cascadeMode === 'quiz' && ui.cascadeQuizQueue.length === 0) startCascadeQuiz();
+  }
+  if (opts.backboneMode) {
+    ui.backbone.mode = opts.backboneMode;
   }
   if (location.hash !== `#${ui.tab}`) {
     history.replaceState(null, '', `#${ui.tab}`);
@@ -1004,10 +1020,10 @@ function renderRecallView() {
             <span class="badge badge-success" style="margin-bottom:0.5rem;">Queue Cleared!</span>
             <h3 style="margin:0.25rem 0;">No cards left in "${escapeHtml(ui.recallFilter)}" right now</h3>
             <p style="color:var(--text-muted); font-size:0.88rem; max-width:460px; margin:0.4rem auto 1.1rem;">
-              Great work! Jump into a clinical case or drill the full 40-card deck anytime.
+              Great work! Jump into a clinical case or drill the full ${FLASHCARDS.length}-card deck anytime.
             </p>
             <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
-              <button type="button" class="btn btn-accent" data-action="set-recall-filter" data-filter="all">Practice All 40 Cards</button>
+              <button type="button" class="btn btn-accent" data-action="set-recall-filter" data-filter="all">Practice All ${FLASHCARDS.length} Cards</button>
               <button type="button" class="btn" data-action="go-cases">Open Clinical Cases</button>
             </div>
           </div>
@@ -1423,7 +1439,8 @@ function render() {
   const main = document.getElementById('app-main');
   if (!main) return;
 
-  if (ui.tab === 'course') main.innerHTML = renderCourseView();
+  if (ui.tab === 'backbone') main.innerHTML = renderBackboneView(ui.backbone, state.data.weakConcepts);
+  else if (ui.tab === 'course') main.innerHTML = renderCourseView();
   else if (ui.tab === 'cascade') main.innerHTML = renderCascadeView();
   else if (ui.tab === 'cases') main.innerHTML = renderCasesView();
   else if (ui.tab === 'recall') main.innerHTML = renderRecallView();
@@ -1462,6 +1479,81 @@ document.addEventListener('click', (e) => {
   const action = actionEl.dataset.action;
 
   switch (action) {
+    // Backbone Study Sheet Actions
+    case 'bb-set-mode':
+      ui.backbone.mode = actionEl.dataset.mode;
+      render();
+      break;
+    case 'bb-set-overlay':
+      ui.backbone.overlay = ui.backbone.overlay === actionEl.dataset.overlay && actionEl.dataset.overlay !== 'all'
+        ? 'all'
+        : actionEl.dataset.overlay;
+      render();
+      break;
+    case 'bb-click-node':
+      ui.backbone.selectedNodeId = actionEl.dataset.node;
+      if (ui.backbone.mode === 'blank') {
+        ui.backbone.blankRevealed.add(actionEl.dataset.node);
+      }
+      render();
+      break;
+    case 'bb-reveal-item':
+      ui.backbone.blankRevealed.add(actionEl.dataset.id);
+      render();
+      break;
+    case 'bb-grade-item': {
+      const itemId = actionEl.dataset.id;
+      const concept = actionEl.dataset.concept;
+      const ok = actionEl.dataset.ok === '1';
+      ui.backbone.blankRevealed.add(itemId);
+      ui.backbone.blankGrades[itemId] = ok ? 'ok' : 'miss';
+      if (ok) {
+        state.reinforceConcept(concept, 1);
+      } else {
+        state.flagDifficultConcept(concept, 2);
+        showToast(`Queued for repetition: ${CONCEPT_LABELS[concept] || concept}`);
+      }
+      render();
+      break;
+    }
+    case 'bb-reset-blank':
+      ui.backbone.blankRevealed.clear();
+      ui.backbone.blankGrades = {};
+      ui.backbone.selectedNodeId = null;
+      render();
+      break;
+    case 'bb-reveal-all-blank':
+      BACKBONE_SVG_NODES.forEach((n) => ui.backbone.blankRevealed.add(n.id));
+      BACKBONE_SHEET_ITEMS.forEach((sec) => sec.items.forEach((it) => ui.backbone.blankRevealed.add(it.id)));
+      render();
+      break;
+    case 'bb-guided-answer': {
+      const stepObj = GUIDED_BACKBONE_STEPS[ui.backbone.guidedIdx];
+      const chosen = Number(actionEl.dataset.opt);
+      ui.backbone.guidedChosen = chosen;
+      if (stepObj) {
+        if (chosen === stepObj.correct) {
+          state.reinforceConcept(stepObj.conceptTag, 1);
+          state.recordCascadeQuizScore(Math.max(state.data.cascadeQuizBest || 0, Math.round(((ui.backbone.guidedIdx + 1) / GUIDED_BACKBONE_STEPS.length) * 10)));
+        } else {
+          state.flagDifficultConcept(stepObj.conceptTag, 2);
+          showToast(`Added to Difficult Queue: ${CONCEPT_LABELS[stepObj.conceptTag] || stepObj.conceptTag}`);
+        }
+      }
+      render();
+      break;
+    }
+    case 'bb-guided-prev':
+      ui.backbone.guidedIdx = Math.max(0, ui.backbone.guidedIdx - 1);
+      ui.backbone.guidedChosen = null;
+      render();
+      break;
+    case 'bb-guided-next':
+      ui.backbone.guidedIdx = Math.min(GUIDED_BACKBONE_STEPS.length - 1, ui.backbone.guidedIdx + 1);
+      ui.backbone.guidedChosen = null;
+      render();
+      break;
+
     case 'drill-weak-spots':
       setTab('recall', { recallFilter: 'weak' });
       break;
@@ -1711,7 +1803,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Header Controls & PWA Lifecycle
-document.getElementById('brand-home')?.addEventListener('click', () => setTab('course'));
+document.getElementById('brand-home')?.addEventListener('click', () => setTab('backbone'));
 document.getElementById('weak-spot-pill')?.addEventListener('click', () => {
   const hasWeak = state.getWeakConceptEntries().length > 0;
   setTab('recall', { recallFilter: hasWeak ? 'weak' : 'due' });
@@ -1750,7 +1842,7 @@ if ('serviceWorker' in navigator) {
 // Boot
 applyTheme(state.data.theme);
 const initialHash = location.hash.replace('#', '');
-if (['course', 'cascade', 'cases', 'recall', 'lab'].includes(initialHash)) {
+if (['backbone', 'course', 'cascade', 'cases', 'recall', 'lab'].includes(initialHash)) {
   ui.tab = initialHash;
 }
 buildRecallQueue();
