@@ -1,5 +1,44 @@
 // Structured digital twin of the one-page "TENET of Hematology" Backbone Study Sheet
 
+export const BACKBONE_VIDEOS = [
+  {
+    id: 'vid-strong',
+    videoId: 'WtbZubxyuWw',
+    url: 'https://www.youtube.com/watch?v=WtbZubxyuWw',
+    tag: 'Top Half · Cascade & Thrombin Burst',
+    badgeClass: 'badge-intrinsic',
+    title: 'Coagulation Cascade & Fibrinolysis',
+    channel: 'Strong Medicine (Dr. Eric Strong)',
+    duration: '~15 min',
+    overlay: 'burst',
+    summary: 'Hospitalist walkthrough connecting PTT/PT arms to crossed-out FXII, the IIa Thrombin Burst (XI, VIII, V, Platelets), and FXIII cross-linking.'
+  },
+  {
+    id: 'vid-dirty',
+    videoId: 'kGkjB8UtfMg',
+    url: 'https://www.youtube.com/watch?v=kGkjB8UtfMg',
+    tag: 'Rapid Mnemonics · Factors & Warfarin',
+    badgeClass: 'badge-extrinsic',
+    title: 'Coagulation Cascade High-Yield Mnemonics',
+    channel: 'Dirty Medicine',
+    duration: '~12 min',
+    overlay: 'vitk',
+    summary: 'Fast memory hooks for factor numbers, Hemophilia A/B/C, and PT (Warfarin: 2, 7, 9, 10 + C & S) vs. PTT before Blank-Sheet self-testing.'
+  },
+  {
+    id: 'vid-products',
+    videoId: 'C4J-fNd5hFs',
+    url: 'https://www.youtube.com/watch?v=C4J-fNd5hFs',
+    tag: 'Bottom Half · Blood Products & Cutoffs',
+    badgeClass: 'badge-common',
+    title: 'PRBCs, Platelets, FFP, PCC & Cryoprecipitate',
+    channel: 'WBM Emergency & Critical Care',
+    duration: 'Masterclass',
+    overlay: 'cryo',
+    summary: 'Breaks down what is inside each bag (Cryo = Fib, FXIII, FVIII, vWF; PCC = 2, 7, 9, 10) plus inpatient PRBC (<7 / <8) & Platelet triggers.'
+  }
+];
+
 export const BACKBONE_SVG_NODES = [
   // Intrinsic (PTT) Diagonal Arm: XII (crossed out) -> XI (C) -> IX (B) -> VIII (A)
   {

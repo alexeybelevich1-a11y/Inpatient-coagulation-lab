@@ -14,6 +14,7 @@ function createDefaultState() {
     cascadeRevealed: [],  // factorIds currently unmasked in map mode
     cascadeQuizBest: 0,   // best score out of 10 in slot-matching sprint
     labQuizStats: { attempted: 0, correct: 0 },
+    watchedVideos: {},    // videoId -> boolean
     totalReviews: 0
   };
 }
@@ -55,6 +56,13 @@ export class CourseState {
 
   setTheme(theme) {
     this.data.theme = theme === 'light' ? 'light' : 'dark';
+    this.save();
+  }
+
+  toggleVideoWatched(id) {
+    if (!id) return;
+    if (!this.data.watchedVideos) this.data.watchedVideos = {};
+    this.data.watchedVideos[id] = !this.data.watchedVideos[id];
     this.save();
   }
 

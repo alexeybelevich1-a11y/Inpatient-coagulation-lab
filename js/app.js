@@ -22,7 +22,9 @@ const ui = {
     blankRevealed: new Set(),
     blankGrades: {},
     guidedIdx: 0,
-    guidedChosen: null
+    guidedChosen: null,
+    activeVideoId: null,
+    videosCollapsed: false
   },
 
   // Cascade Trainer
@@ -1439,7 +1441,7 @@ function render() {
   const main = document.getElementById('app-main');
   if (!main) return;
 
-  if (ui.tab === 'backbone') main.innerHTML = renderBackboneView(ui.backbone, state.data.weakConcepts);
+  if (ui.tab === 'backbone') main.innerHTML = renderBackboneView(ui.backbone, state.data.weakConcepts, state.data.watchedVideos);
   else if (ui.tab === 'course') main.innerHTML = renderCourseView();
   else if (ui.tab === 'cascade') main.innerHTML = renderCascadeView();
   else if (ui.tab === 'cases') main.innerHTML = renderCasesView();
@@ -1480,6 +1482,31 @@ document.addEventListener('click', (e) => {
 
   switch (action) {
     // Backbone Study Sheet Actions
+    case 'bb-play-video': {
+      const vid = actionEl.dataset.vid;
+      if (ui.backbone.activeVideoId === vid) {
+        ui.backbone.activeVideoId = null;
+      } else {
+        ui.backbone.activeVideoId = vid;
+        if (actionEl.dataset.overlay) {
+          ui.backbone.overlay = actionEl.dataset.overlay;
+        }
+      }
+      render();
+      break;
+    }
+    case 'bb-close-video':
+      ui.backbone.activeVideoId = null;
+      render();
+      break;
+    case 'bb-toggle-watched':
+      state.toggleVideoWatched(actionEl.dataset.vid);
+      render();
+      break;
+    case 'bb-toggle-videos-panel':
+      ui.backbone.videosCollapsed = !ui.backbone.videosCollapsed;
+      render();
+      break;
     case 'bb-set-mode':
       ui.backbone.mode = actionEl.dataset.mode;
       render();
