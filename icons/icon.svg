@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <radialGradient id="bg" cx="30%" cy="25%" r="80%">
+      <stop offset="0%" stop-color="#172542"/>
+      <stop offset="100%" stop-color="#0a1120"/>
+    </radialGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)" stroke="#38bdf8" stroke-opacity="0.28" stroke-width="6"/>
+  <!-- Y-shaped Coagulation Cascade -->
+  <line x1="146" y1="152" x2="256" y2="262" stroke="#f43f5e" stroke-width="44" stroke-linecap="round"/>
+  <line x1="366" y1="152" x2="256" y2="262" stroke="#f59e0b" stroke-width="44" stroke-linecap="round"/>
+  <line x1="256" y1="262" x2="256" y2="380" stroke="#38bdf8" stroke-width="44" stroke-linecap="round"/>
+  <!-- Pathway Nodes -->
+  <circle cx="146" cy="152" r="34" fill="#fb7185"/>
+  <circle cx="146" cy="152" r="14" fill="#0d1526"/>
+  <circle cx="366" cy="152" r="34" fill="#fbbf24"/>
+  <circle cx="366" cy="152" r="14" fill="#0d1526"/>
+  <circle cx="256" cy="262" r="38" fill="#f8fafc"/>
+  <circle cx="256" cy="262" r="16" fill="#0d1526"/>
+  <circle cx="256" cy="380" r="34" fill="#34d399"/>
+  <circle cx="256" cy="380" r="14" fill="#0d1526"/>
+</svg>

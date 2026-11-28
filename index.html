@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Interactive inpatient hematology and coagulation course for practicing hospitalists: clotting factor memorization, mixing study interpretation, progressive 2 AM clinical scenarios, and acute bleed reversal." />
+  <meta name="theme-color" content="#0b1220" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HemeWard" />
+  <title>HemeWard — Inpatient Coagulation &amp; Bleeding Course</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <button class="brand-btn" id="brand-home" type="button" aria-label="Go to Curriculum Overview">
+          <img src="./icons/icon.svg" alt="" class="brand-icon" width="36" height="36" />
+          <div class="brand-text">
+            <span class="brand-title">HemeWard</span>
+            <span class="brand-subtitle">Inpatient Coagulation &amp; Bleeding Lab</span>
+          </div>
+        </button>
+
+        <div class="topbar-actions">
+          <button type="button" id="weak-spot-pill" class="status-pill pill-neutral" title="Drill concepts you found difficult">
+            <span class="pill-dot"></span>
+            <span id="weak-spot-text">0 Weak Spots</span>
+          </button>
+
+          <div class="status-pill pill-mastery" title="Overall course mastery">
+            <span id="mastery-pill-text">0% Mastered</span>
+          </div>
+
+          <span id="offline-badge" class="status-pill pill-offline" title="Cached for offline hospital use">
+            Offline Ready
+          </span>
+
+          <button type="button" id="install-btn" class="btn btn-sm btn-accent" hidden>
+            Install App
+          </button>
+
+          <button type="button" id="how-to-install-btn" class="icon-btn" title="Install as Offline App / Backup Progress" aria-label="App Settings and Offline Install">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          </button>
+
+          <button type="button" id="theme-toggle" class="icon-btn" title="Toggle Dark / Light Theme" aria-label="Toggle Dark or Light Theme">
+            <span id="theme-icon" aria-hidden="true">☀</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="desktop-nav" aria-label="Primary Sections">
+        <div class="desktop-nav-inner" id="desktop-nav-tabs">
+          <button type="button" class="nav-tab active" data-tab="course">
+            <span class="nav-tab-label">1. Course &amp; Pearls</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="cascade">
+            <span class="nav-tab-label">2. Cascade Trainer</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="cases">
+            <span class="nav-tab-label">3. 2 AM Cases</span>
+            <span class="nav-badge" id="cases-nav-badge">0/12</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="recall">
+            <span class="nav-tab-label">4. Active Recall</span>
+            <span class="nav-badge" id="recall-nav-badge">Due</span>
+          </button>
+          <button type="button" class="nav-tab" data-tab="lab">
+            <span class="nav-tab-label">5. Lab &amp; Reversal</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <!-- Main Content Area -->
+    <main id="app-main" class="main-content" tabindex="-1">
+      <div class="loading-state">Loading inpatient hematology modules&hellip;</div>
+    </main>
+
+    <!-- Mobile Bottom Tab Bar -->
+    <nav class="mobile-nav" aria-label="Mobile Navigation" id="mobile-nav-tabs">
+      <button type="button" class="mobile-tab active" data-tab="course">
+        <span class="mobile-tab-icon">📚</span>
+        <span class="mobile-tab-label">Course</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab="cascade">
+        <span class="mobile-tab-icon">🧬</span>
+        <span class="mobile-tab-label">Cascade</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab="cases">
+        <span class="mobile-tab-icon">📟</span>
+        <span class="mobile-tab-label">Cases</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab="recall">
+        <span class="mobile-tab-icon">⚡</span>
+        <span class="mobile-tab-label">Recall</span>
+      </button>
+      <button type="button" class="mobile-tab" data-tab="lab">
+        <span class="mobile-tab-icon">🧪</span>
+        <span class="mobile-tab-label">Lab &amp; Rx</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Modal & Toast Containers -->
+  <div id="modal-root" class="modal-backdrop" hidden></div>
+  <div id="toast-root" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

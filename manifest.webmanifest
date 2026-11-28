@@ -1,0 +1,61 @@
+{
+  "name": "HemeWard — Inpatient Coagulation & Bleeding Disorders Course",
+  "short_name": "HemeWard",
+  "description": "Interactive hematology & coagulation course for practicing hospitalists: clotting factor recall, progressive 2 AM clinical scenarios, mixing study decoder, and acute reversal.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "categories": ["medical", "education", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "2 AM Clinical Cases",
+      "short_name": "Cases",
+      "description": "Jump straight into progressive inpatient bleeding consults",
+      "url": "./index.html#cases",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Active Recall Drill",
+      "short_name": "Recall",
+      "description": "Spaced-repetition flashcards & difficult concepts queue",
+      "url": "./index.html#recall",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Coag Lab & Reversal",
+      "short_name": "Lab & Rx",
+      "description": "Decode PT/aPTT/mixing studies & acute reversal dosing",
+      "url": "./index.html#lab",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
