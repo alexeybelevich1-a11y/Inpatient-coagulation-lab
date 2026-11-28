@@ -170,12 +170,12 @@ function renderCourseView() {
           <div>
             <strong>Adaptive Hospitalist Learning Loop Active</strong>
             <div style="color:var(--text-muted); font-size:0.84rem; margin-top:0.15rem;">
-              Test yourself first in the <strong>Cascade Slot Sprint</strong>, <strong>2 AM Clinical Cases</strong>, or <strong>Active Recall Deck</strong>. Anything that trips you up will automatically populate your Difficult Concepts Queue for spaced repetition.
+              Test yourself first in the <strong>Cascade Slot Sprint</strong>, <strong>Clinical Cases</strong>, or <strong>Active Recall Deck</strong>. Anything that trips you up will automatically populate your Difficult Concepts Queue for spaced repetition.
             </div>
           </div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button type="button" class="btn btn-accent btn-sm" data-action="go-cascade-quiz">Start Cascade Quiz</button>
-            <button type="button" class="btn btn-sm" data-action="go-cases">Open 2 AM Cases</button>
+            <button type="button" class="btn btn-sm" data-action="go-cases">Open Clinical Cases</button>
           </div>
         </div>
       </div>
@@ -189,7 +189,7 @@ function renderCourseView() {
         <div class="progress-track"><div class="progress-fill" style="width:${summary.pct}%"></div></div>
       </div>
       <div class="card card-interactive" data-action="go-cases" role="button" tabindex="0">
-        <div style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">2:00 AM CASES SOLVED</div>
+        <div style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">CLINICAL CASES SOLVED</div>
         <div class="mono" style="font-size:1.55rem; font-weight:800; margin:0.2rem 0 0.2rem;">${summary.completedCases} / ${summary.totalCases}</div>
         <div style="font-size:0.78rem; color:var(--accent);">36 progressive bedside stages &rarr;</div>
       </div>
@@ -325,7 +325,7 @@ function renderCourseView() {
     <div class="section-header" style="margin-top:2rem;">
       <div>
         <h2 class="section-title">Rapid Memory Hooks (Zero Rote Roman-Numeral Soup)</h2>
-        <p class="section-subtitle">Six mental anchors engineered for 2:00 AM inpatient consults</p>
+        <p class="section-subtitle">Six mental anchors engineered for acute inpatient consults</p>
       </div>
     </div>
     <div class="grid-3">${mnemonicsHtml}</div>
@@ -714,8 +714,8 @@ function renderCasesView() {
   return `
     <div class="section-header">
       <div>
-        <h2 class="section-title">2:00 AM Inpatient Consult Simulator</h2>
-        <p class="section-subtitle">Multi-stage progressive clinical scenarios — interpret labs, choose confirmatory tests, and manage acute complications</p>
+        <h2 class="section-title">Clinical Cases</h2>
+        <p class="section-subtitle">Multi-stage progressive inpatient scenarios — interpret labs, choose confirmatory tests, and manage acute complications</p>
       </div>
       <div class="segmented">
         <button type="button" class="seg-btn ${ui.caseFilter === 'all' ? 'active' : ''}" data-action="set-case-filter" data-filter="all">All (12)</button>
@@ -1004,11 +1004,11 @@ function renderRecallView() {
             <span class="badge badge-success" style="margin-bottom:0.5rem;">Queue Cleared!</span>
             <h3 style="margin:0.25rem 0;">No cards left in "${escapeHtml(ui.recallFilter)}" right now</h3>
             <p style="color:var(--text-muted); font-size:0.88rem; max-width:460px; margin:0.4rem auto 1.1rem;">
-              Great work! Jump into a 2:00 AM clinical case or drill the full 40-card deck anytime.
+              Great work! Jump into a clinical case or drill the full 40-card deck anytime.
             </p>
             <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
               <button type="button" class="btn btn-accent" data-action="set-recall-filter" data-filter="all">Practice All 40 Cards</button>
-              <button type="button" class="btn" data-action="go-cases">Try 2 AM Clinical Cases</button>
+              <button type="button" class="btn" data-action="go-cases">Open Clinical Cases</button>
             </div>
           </div>
         `

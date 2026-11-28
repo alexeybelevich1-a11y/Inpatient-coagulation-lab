@@ -223,7 +223,7 @@ export const MODULES = [
   {
     id: 'mod-5',
     number: 5,
-    title: '2:00 AM Acute Bleed Reversal & Product Selection',
+    title: 'Acute Bleed Reversal & Product Selection',
     subtitle: 'Rapidly match life-threatening hemorrhages to PCC, Cryo, FFP, TXA, and DOAC antidotes',
     estimatedMinutes: 10,
     pearls: [

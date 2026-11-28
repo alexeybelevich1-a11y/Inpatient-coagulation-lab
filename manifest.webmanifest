@@ -1,7 +1,7 @@
 {
   "name": "HemeWard — Inpatient Coagulation & Bleeding Disorders Course",
   "short_name": "HemeWard",
-  "description": "Interactive hematology & coagulation course for practicing hospitalists: clotting factor recall, progressive 2 AM clinical scenarios, mixing study decoder, and acute reversal.",
+  "description": "Interactive hematology & coagulation course for practicing hospitalists: clotting factor recall, progressive clinical cases, mixing study decoder, and acute reversal.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -37,7 +37,7 @@
   ],
   "shortcuts": [
     {
-      "name": "2 AM Clinical Cases",
+      "name": "Clinical Cases",
       "short_name": "Cases",
       "description": "Jump straight into progressive inpatient bleeding consults",
       "url": "./index.html#cases",
