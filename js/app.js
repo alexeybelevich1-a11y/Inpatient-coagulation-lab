@@ -1,11 +1,13 @@
 import { CASCADE_FACTORS, AUXILIARY_FACTORS, MNEMONICS, CONCEPT_LABELS } from './data/factors.js';
 import { BACKBONE_SVG_NODES, BACKBONE_SHEET_ITEMS, GUIDED_BACKBONE_STEPS } from './data/backbone.js';
+import { HEPARIN_LESSONS } from './data/heparin.js';
 import { MODULES } from './data/modules.js';
 import { CLINICAL_CASES } from './data/cases.js';
 import { FLASHCARDS } from './data/flashcards.js';
 import { DISORDER_MATRIX, REVERSAL_AGENTS, RANDOM_LAB_CHALLENGES } from './data/reference.js';
 import { CourseState } from './state.js';
 import { renderBackboneView } from './backboneView.js';
+import { renderHeparinView } from './heparinView.js';
 
 const state = new CourseState();
 
@@ -25,6 +27,14 @@ const ui = {
     guidedChosen: null,
     activeVideoId: null,
     videosCollapsed: false
+  },
+
+  // Heparin Drips Bedside Learning Lab
+  heparin: {
+    page: -1,
+    answers: {},
+    startCalc: { weight: 80, includeBolus: 'yes' },
+    reverseCalc: { rate: 1500, windowHours: 2, recentBolus: 0 }
   },
 
   // Cascade Trainer
@@ -116,6 +126,9 @@ function syncHeaderBadges() {
   const casesBadge = document.getElementById('cases-nav-badge');
   if (casesBadge) casesBadge.textContent = `${summary.completedCases}/${summary.totalCases}`;
 
+  const hepBadge = document.getElementById('heparin-nav-badge');
+  if (hepBadge) hepBadge.textContent = `${summary.completedHeparin}/${summary.totalHeparin}`;
+
   const recallBadge = document.getElementById('recall-nav-badge');
   if (recallBadge) {
     recallBadge.textContent = weakEntries.length > 0
@@ -129,7 +142,7 @@ function syncHeaderBadges() {
 }
 
 function setTab(tab, opts = {}) {
-  const valid = ['backbone', 'course', 'cascade', 'cases', 'recall', 'lab'];
+  const valid = ['backbone', 'course', 'heparin', 'cascade', 'cases', 'recall', 'lab'];
   ui.tab = valid.includes(tab) ? tab : 'backbone';
   if (opts.recallFilter) {
     ui.recallFilter = opts.recallFilter;
@@ -216,10 +229,10 @@ function renderCourseView() {
         <div class="mono" style="font-size:1.55rem; font-weight:800; margin:0.2rem 0 0.2rem;">${summary.masteredCards} / ${summary.totalCards}</div>
         <div style="font-size:0.78rem; color:var(--accent);">${state.getDueCardsCount()} cards due for review &rarr;</div>
       </div>
-      <div class="card card-interactive" data-action="go-cascade-quiz" role="button" tabindex="0">
-        <div style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">CASCADE SLOT SPRINT</div>
-        <div class="mono" style="font-size:1.55rem; font-weight:800; margin:0.2rem 0 0.2rem;">${summary.cascadeBest} / 10</div>
-        <div style="font-size:0.78rem; color:var(--accent);">Test factor positions &rarr;</div>
+      <div class="card card-interactive" data-action="go-heparin" role="button" tabindex="0">
+        <div style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">HEPARIN DRIPS LAB</div>
+        <div class="mono" style="font-size:1.55rem; font-weight:800; margin:0.2rem 0 0.2rem;">${summary.completedHeparin} / ${summary.totalHeparin}</div>
+        <div style="font-size:0.78rem; color:var(--accent);">7 lessons &amp; 2 calculators &rarr;</div>
       </div>
     </div>
   `;
@@ -1443,10 +1456,58 @@ function render() {
 
   if (ui.tab === 'backbone') main.innerHTML = renderBackboneView(ui.backbone, state.data.weakConcepts, state.data.watchedVideos);
   else if (ui.tab === 'course') main.innerHTML = renderCourseView();
+  else if (ui.tab === 'heparin') main.innerHTML = renderHeparinView(ui.heparin, state.data.heparinLessons);
   else if (ui.tab === 'cascade') main.innerHTML = renderCascadeView();
   else if (ui.tab === 'cases') main.innerHTML = renderCasesView();
   else if (ui.tab === 'recall') main.innerHTML = renderRecallView();
   else if (ui.tab === 'lab') main.innerHTML = renderLabView();
+
+  // Wire live Heparin Drips Calculators without losing focus on keystroke
+  const hepWeight = document.getElementById('hep-calc-weight');
+  const hepBolus = document.getElementById('hep-calc-bolus');
+  if (hepWeight && hepBolus) {
+    const syncStart = () => {
+      ui.heparin.startCalc.weight = hepWeight.value;
+      ui.heparin.startCalc.includeBolus = hepBolus.value;
+      const w = Number(hepWeight.value);
+      const ok = Number.isFinite(w) && w >= 20 && w <= 250;
+      const outL = document.getElementById('hep-out-loading');
+      const outI = document.getElementById('hep-out-infusion');
+      if (outL) outL.textContent = ok ? (hepBolus.value === 'yes' ? Math.min(w * 80, 10000).toLocaleString() : '0') : '—';
+      if (outI) outI.textContent = ok ? (w * 18).toLocaleString() : '—';
+    };
+    hepWeight.addEventListener('input', syncStart);
+    hepBolus.addEventListener('change', syncStart);
+  }
+
+  const hepRate = document.getElementById('hep-rev-rate');
+  const hepWin = document.getElementById('hep-rev-window');
+  const hepExtra = document.getElementById('hep-rev-bolus');
+  if (hepRate && hepWin && hepExtra) {
+    const syncRev = () => {
+      ui.heparin.reverseCalc.rate = hepRate.value;
+      ui.heparin.reverseCalc.windowHours = Number(hepWin.value);
+      ui.heparin.reverseCalc.recentBolus = hepExtra.value;
+      const r = Number(hepRate.value);
+      const b = Number(hepExtra.value);
+      const h = Number(hepWin.value);
+      const ok = Number.isFinite(r) && Number.isFinite(b) && r >= 0 && r <= 10000 && b >= 0 && b <= 20000;
+      const u = ok ? r * h + b : 0;
+      const outU = document.getElementById('hep-out-total-u');
+      const outP = document.getElementById('hep-out-protamine');
+      const outN = document.getElementById('hep-out-note');
+      if (outU) outU.textContent = ok ? u.toLocaleString() : '—';
+      if (outP) outP.textContent = ok ? Math.min(u / 100, 50).toFixed(1) : '—';
+      if (outN) {
+        outN.textContent = ok
+          ? `${u > 5000 ? '50 mg initial cap applied. ' : ''}Verify actual administered units from pump/MAR and time elapsed since discontinuation.`
+          : 'Enter valid non-negative infusion and bolus values.';
+      }
+    };
+    hepRate.addEventListener('input', syncRev);
+    hepWin.addEventListener('change', syncRev);
+    hepExtra.addEventListener('input', syncRev);
+  }
 
   const searchInput = document.getElementById('matrix-search-input');
   if (searchInput) {
@@ -1583,6 +1644,52 @@ document.addEventListener('click', (e) => {
 
     case 'drill-weak-spots':
       setTab('recall', { recallFilter: 'weak' });
+      break;
+    case 'go-heparin':
+      setTab('heparin');
+      break;
+    case 'hep-goto':
+      ui.heparin.page = Number(actionEl.dataset.page);
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      break;
+    case 'hep-answer': {
+      const lIdx = Number(actionEl.dataset.lesson);
+      const qIdx = Number(actionEl.dataset.q);
+      const oIdx = Number(actionEl.dataset.opt);
+      ui.heparin.answers[`${lIdx}-${qIdx}`] = oIdx;
+      const lesson = HEPARIN_LESSONS[lIdx];
+      const qItem = lesson?.quiz?.[qIdx];
+      if (qItem) {
+        if (oIdx === qItem.correct) {
+          state.reinforceConcept(qItem.conceptTag, 1);
+        } else {
+          state.flagDifficultConcept(qItem.conceptTag, 2);
+          showToast(`Added to Difficult Queue: ${CONCEPT_LABELS[qItem.conceptTag] || qItem.conceptTag}`);
+        }
+      }
+      render();
+      break;
+    }
+    case 'hep-complete-next': {
+      const lIdx = Number(actionEl.dataset.lesson);
+      state.completeHeparinLesson(lIdx);
+      ui.heparin.page = lIdx === HEPARIN_LESSONS.length - 1 ? 7 : lIdx + 1;
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      break;
+    }
+    case 'hep-print':
+      window.print();
+      break;
+    case 'hep-reset':
+      if (window.confirm('Reset Heparin Drips Lab lesson progress and quiz answers?')) {
+        state.resetHeparinLessons();
+        ui.heparin.answers = {};
+        ui.heparin.page = -1;
+        showToast('Heparin Drips Lab progress reset');
+        render();
+      }
       break;
     case 'go-cascade-quiz':
       startCascadeQuiz();
@@ -1875,7 +1982,7 @@ if ('serviceWorker' in navigator) {
 // Boot
 applyTheme(state.data.theme);
 const initialHash = location.hash.replace('#', '');
-if (['backbone', 'course', 'cascade', 'cases', 'recall', 'lab'].includes(initialHash)) {
+if (['backbone', 'course', 'heparin', 'cascade', 'cases', 'recall', 'lab'].includes(initialHash)) {
   ui.tab = initialHash;
 }
 buildRecallQueue();

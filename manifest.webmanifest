@@ -37,6 +37,13 @@
   ],
   "shortcuts": [
     {
+      "name": "Heparin Drips Lab",
+      "short_name": "Heparin",
+      "description": "7-lesson IV UFH bedside course, dosing & protamine calculators, and quick reference",
+      "url": "./index.html#heparin",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
       "name": "Clinical Cases",
       "short_name": "Cases",
       "description": "Jump straight into progressive inpatient bleeding consults",

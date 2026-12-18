@@ -330,5 +330,40 @@ export const FLASHCARDS = [
     conceptTag: 'transfusion-thresholds',
     q: 'State the hospitalist PRBC transfusion thresholds for stable inpatients, active myocardial ischemia (ACS), and acute life-threatening hemorrhage.',
     a: '&bull; <strong>Hb &lt; 7 g/dL:</strong> Default restrictive threshold (including upper GI / variceal bleed)<br>&bull; <strong>Hb &lt; 8 g/dL:</strong> Active cardiac ischemia / ACS, cardiac or orthopedic surgery<br>&bull; <strong>Life-threatening bleed:</strong> Transfuse empirically (1:1:1 MTP or <strong>Low-Titer Group O Whole Blood</strong>) — never wait for Hb to equilibrate!'
+  },
+  {
+    id: 'fc-46',
+    category: 'Heparin Drips',
+    conceptTag: 'heparin-dosing',
+    q: 'What is the standard weight-based IV UFH VTE initiation regimen (bolus + infusion), and name 3 clinical situations where you consider OMITTING the initial bolus?',
+    a: '&bull; <strong>Standard VTE order set:</strong> <strong>80 units/kg bolus</strong> (typical cap 10,000 U) then <strong>18 units/kg/hr</strong> infusion (check anti-Xa/aPTT at ~6h).<br>&bull; <strong>Consider omitting bolus:</strong> (1) Recent therapeutic DOAC or LMWH exposure, (2) Recent controlled major bleeding / high bleed-risk post-op, (3) Specific stroke / neuro protocols.'
+  },
+  {
+    id: 'fc-47',
+    category: 'Heparin Drips',
+    conceptTag: 'heparin-monitoring',
+    q: 'Distinguish UFH "Pseudo-Resistance" from "True Heparin Resistance" when comparing aPTT and heparin-calibrated anti-Xa.',
+    a: '&bull; <strong>Pseudo-resistance:</strong> <strong>Low aPTT + Therapeutic anti-Xa (0.3–0.7 IU/mL)</strong> — caused by acute-phase high <strong>Factor VIII or Fibrinogen</strong> shortening the aPTT; <em>maintain dose via anti-Xa (do NOT escalate!)</em>.<br>&bull; <strong>True resistance:</strong> <strong>Both aPTT and anti-Xa LOW</strong> despite high doses — check pump/delivery, binding proteins, or <strong>Antithrombin deficiency</strong>.'
+  },
+  {
+    id: 'fc-48',
+    category: 'Heparin Drips',
+    conceptTag: 'doac-reversal',
+    q: 'Why can a patient transitioning from Apixaban or Rivaroxaban to IV UFH have an anti-Xa of 1.15 IU/mL BEFORE or shortly after starting heparin (especially in AKI)?',
+    a: 'Residual oral Factor Xa inhibitors directly inhibit Xa in the lab reagent, <strong>artificially elevating the heparin-calibrated anti-Xa assay</strong>! Follow your DOAC-to-UFH transition protocol (often omit bolus, verify last DOAC dose/CrCl, and use aPTT initially).'
+  },
+  {
+    id: 'fc-49',
+    category: 'Heparin Drips',
+    conceptTag: 'heparin-dosing',
+    q: 'How many hours prior to an elective invasive procedure (e.g., therapeutic EGD) is IV unfractionated heparin typically held — and is routine protamine used?',
+    a: 'Hold IV UFH <strong>4–6 hours before the procedure</strong> (never use routine protamine as a scheduling shortcut!). Resume only after confirming hemostasis and agreeing on bolus/rate with the proceduralist.'
+  },
+  {
+    id: 'fc-50',
+    category: 'Heparin Drips',
+    conceptTag: 'hit-management',
+    q: 'Day 7 of UFH: platelets fall >50% from peak (e.g., 260k → 85k) with a new DVT/PE. What score stratifies risk, and what are your immediate steps if 4Ts ≥ 4?',
+    a: 'Calculate the <strong>4Ts Score</strong> (Low 0–3, Intermediate 4–5, High 6–8).<br>If <strong>Intermediate/High (&ge;4)</strong>: (1) <strong>Stop ALL heparin immediately (including line flushes &amp; never substitute LMWH!)</strong>, (2) Start non-heparin anticoagulation (<strong>argatroban</strong> [hepatic] or <strong>bivalirudin</strong>), (3) Send PF4–heparin ELISA (&plusmn; SRA confirmation).'
   }
 ];

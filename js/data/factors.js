@@ -13,7 +13,10 @@ export const CONCEPT_LABELS = {
   'doac-reversal': 'DOAC Lab Effects & Targeted Reversal',
   'uremic-platelets': 'Uremic Qualitative Platelet Dysfunction',
   'amyloid-factor-x': 'AL Amyloidosis & Acquired Factor X Deficiency',
-  'heparin-at3': 'Heparin Resistance & Antithrombin III',
+  'heparin-at3': 'Heparin Reversal, Resistance & Antithrombin III',
+  'heparin-dosing': 'UFH Drip Initiation, Bolus & Procedural Holds',
+  'heparin-monitoring': 'UFH Monitoring (Anti-Xa vs. aPTT & Pseudo-Resistance)',
+  'hit-management': 'Heparin-Induced Thrombocytopenia (4Ts & Non-Heparin Tx)',
   'thrombin-burst': 'Thrombin Burst (IIa → V, VIII, XI & Platelets)',
   'transfusion-thresholds': 'Platelet, PRBC & Whole Blood Thresholds'
 };

@@ -1,6 +1,7 @@
 import { FLASHCARDS } from './data/flashcards.js';
 import { CLINICAL_CASES } from './data/cases.js';
 import { MODULES } from './data/modules.js';
+import { HEPARIN_LESSONS } from './data/heparin.js';
 
 const STORAGE_KEY = 'hemeward_hospitalist_state_v1';
 
@@ -11,6 +12,7 @@ function createDefaultState() {
     weakConcepts: {},     // conceptTag -> integer difficulty weight (1..5)
     moduleScores: {},     // moduleId -> { answered: { idx: chosenIdx }, completed: bool, score: number }
     caseProgress: {},     // caseId -> { stageAnswers: { stageIdx: chosenIdx }, completed: bool, cleanRun: bool }
+    heparinLessons: {},   // lessonIdx -> boolean
     cascadeRevealed: [],  // factorIds currently unmasked in map mode
     cascadeQuizBest: 0,   // best score out of 10 in slot-matching sprint
     labQuizStats: { attempted: 0, correct: 0 },
@@ -228,6 +230,17 @@ export class CourseState {
     this.save();
   }
 
+  completeHeparinLesson(lessonIdx) {
+    if (!this.data.heparinLessons) this.data.heparinLessons = {};
+    this.data.heparinLessons[lessonIdx] = true;
+    this.save();
+  }
+
+  resetHeparinLessons() {
+    this.data.heparinLessons = {};
+    this.save();
+  }
+
   recordCascadeQuizScore(score) {
     if (score > (this.data.cascadeQuizBest || 0)) {
       this.data.cascadeQuizBest = score;
@@ -254,13 +267,15 @@ export class CourseState {
 
     const completedCases = CLINICAL_CASES.filter((c) => this.data.caseProgress[c.id]?.completed).length;
     const completedModules = MODULES.filter((m) => this.data.moduleScores[m.id]?.completed).length;
+    const completedHeparin = HEPARIN_LESSONS.filter((_, idx) => Boolean(this.data.heparinLessons?.[idx])).length;
     const cascadeBest = this.data.cascadeQuizBest || 0;
 
-    // Weighted hospitalist mastery: 35% cases, 35% active recall cards, 20% modules, 10% cascade slot sprint
+    // Weighted hospitalist mastery: 30% cases, 30% active recall cards, 15% modules, 15% heparin lab, 10% backbone/cascade
     const pct = Math.round(
-      (completedCases / CLINICAL_CASES.length) * 35 +
-      (masteredCards / FLASHCARDS.length) * 35 +
-      (completedModules / MODULES.length) * 20 +
+      (completedCases / CLINICAL_CASES.length) * 30 +
+      (masteredCards / FLASHCARDS.length) * 30 +
+      (completedModules / MODULES.length) * 15 +
+      (completedHeparin / HEPARIN_LESSONS.length) * 15 +
       (cascadeBest / 10) * 10
     );
 
@@ -272,6 +287,8 @@ export class CourseState {
       totalCases: CLINICAL_CASES.length,
       completedModules,
       totalModules: MODULES.length,
+      completedHeparin,
+      totalHeparin: HEPARIN_LESSONS.length,
       cascadeBest
     };
   }

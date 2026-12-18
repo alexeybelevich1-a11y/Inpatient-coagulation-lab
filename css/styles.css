@@ -313,23 +313,24 @@ button {
   z-index: 45;
   background: var(--bg-elevated);
   border-top: 1px solid var(--border);
-  padding: 0.35rem 0.35rem calc(0.35rem + env(safe-area-inset-bottom));
-  grid-template-columns: repeat(5, 1fr);
-  gap: 0.2rem;
+  padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
+  grid-template-columns: repeat(6, 1fr);
+  gap: 0.15rem;
 }
 
 .mobile-tab {
   background: none;
   border: none;
   border-radius: var(--radius-sm);
-  padding: 0.35rem 0.2rem;
+  padding: 0.32rem 0.12rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.12rem;
+  gap: 0.1rem;
   color: var(--text-muted);
-  font-size: 0.7rem;
+  font-size: 0.66rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .mobile-tab-icon {
@@ -1031,4 +1032,223 @@ kbd {
   width: 100%;
   height: 100%;
   border: 0;
+}
+
+/* Heparin Drips Bedside Learning Lab */
+.hep-shell {
+  display: grid;
+  grid-template-columns: 270px minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.hep-sidebar {
+  position: sticky;
+  top: 7.2rem;
+}
+
+.hep-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  margin: 0.85rem 0;
+}
+
+.hep-nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: left;
+  padding: 0.52rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.83rem;
+  line-height: 1.3;
+  transition: all 0.15s ease;
+}
+
+.hep-nav-btn:hover {
+  background: var(--surface-hover);
+  color: var(--text);
+}
+
+.hep-nav-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.hep-num {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  border: 1px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.hep-nav-btn.done .hep-num {
+  background: var(--success);
+  border-color: var(--success);
+  color: #04130e;
+}
+
+.hep-hero {
+  background: linear-gradient(135deg, var(--bg-elevated), var(--surface));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 1.4rem 1.5rem;
+  margin-bottom: 1.15rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.hep-h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1.05rem;
+}
+
+.hep-p {
+  margin: 0.6rem 0 0.9rem;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.hep-tile {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 0.9rem 1rem;
+}
+
+.hep-tile h4 {
+  margin: 0 0 0.35rem;
+  font-size: 0.94rem;
+  color: var(--accent);
+}
+
+.hep-tile p {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.55;
+}
+
+.hep-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0.85rem 0 1rem;
+}
+
+.hep-steps span {
+  padding: 0.55rem 0.8rem;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  font-size: 0.83rem;
+  font-weight: 700;
+}
+
+.hep-steps b {
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.hep-calc-box {
+  margin: 1rem 0;
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  border: 1.5px solid var(--accent);
+}
+
+.hep-label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 0.3rem;
+}
+
+.hep-result-card {
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.hep-result-num {
+  font-size: 1.45rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.hep-refs {
+  margin: 0.95rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.79rem;
+  color: var(--text-muted);
+}
+
+.hep-refs a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.hep-refs a:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 860px) {
+  .hep-shell {
+    grid-template-columns: 1fr;
+  }
+  .hep-sidebar {
+    position: static;
+  }
+  .hep-nav {
+    flex-direction: row;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+  }
+  .hep-nav-btn {
+    white-space: nowrap;
+  }
+}
+
+@media print {
+  .topbar,
+  .mobile-nav,
+  .no-print,
+  .toast-container,
+  .modal-backdrop {
+    display: none !important;
+  }
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+  .main-content {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+  .hep-shell {
+    display: block !important;
+  }
+  .hep-printable {
+    border: none !important;
+    box-shadow: none !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
 }
