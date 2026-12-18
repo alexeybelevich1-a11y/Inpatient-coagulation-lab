@@ -8,6 +8,7 @@ import { DISORDER_MATRIX, REVERSAL_AGENTS, RANDOM_LAB_CHALLENGES } from './data/
 import { CourseState } from './state.js';
 import { renderBackboneView } from './backboneView.js';
 import { renderHeparinView } from './heparinView.js';
+import { renderHemostasisView, wireHemostasisFrame } from './hemostasisView.js';
 
 const state = new CourseState();
 
@@ -142,7 +143,7 @@ function syncHeaderBadges() {
 }
 
 function setTab(tab, opts = {}) {
-  const valid = ['backbone', 'course', 'heparin', 'cascade', 'cases', 'recall', 'lab'];
+  const valid = ['backbone', 'hemostasis', 'course', 'heparin', 'cascade', 'cases', 'recall', 'lab'];
   ui.tab = valid.includes(tab) ? tab : 'backbone';
   if (opts.recallFilter) {
     ui.recallFilter = opts.recallFilter;
@@ -1455,12 +1456,18 @@ function render() {
   if (!main) return;
 
   if (ui.tab === 'backbone') main.innerHTML = renderBackboneView(ui.backbone, state.data.weakConcepts, state.data.watchedVideos);
+  else if (ui.tab === 'hemostasis') {
+    // Keep the tutor iframe mounted across re-renders so it doesn't reload
+    if (!document.getElementById('hemo-frame')) main.innerHTML = renderHemostasisView();
+  }
   else if (ui.tab === 'course') main.innerHTML = renderCourseView();
   else if (ui.tab === 'heparin') main.innerHTML = renderHeparinView(ui.heparin, state.data.heparinLessons);
   else if (ui.tab === 'cascade') main.innerHTML = renderCascadeView();
   else if (ui.tab === 'cases') main.innerHTML = renderCasesView();
   else if (ui.tab === 'recall') main.innerHTML = renderRecallView();
   else if (ui.tab === 'lab') main.innerHTML = renderLabView();
+
+  if (ui.tab === 'hemostasis') wireHemostasisFrame();
 
   // Wire live Heparin Drips Calculators without losing focus on keystroke
   const hepWeight = document.getElementById('hep-calc-weight');
@@ -1647,6 +1654,9 @@ document.addEventListener('click', (e) => {
       break;
     case 'go-heparin':
       setTab('heparin');
+      break;
+    case 'go-hemostasis':
+      setTab('hemostasis');
       break;
     case 'hep-goto':
       ui.heparin.page = Number(actionEl.dataset.page);
@@ -1982,7 +1992,7 @@ if ('serviceWorker' in navigator) {
 // Boot
 applyTheme(state.data.theme);
 const initialHash = location.hash.replace('#', '');
-if (['backbone', 'course', 'heparin', 'cascade', 'cases', 'recall', 'lab'].includes(initialHash)) {
+if (['backbone', 'hemostasis', 'course', 'heparin', 'cascade', 'cases', 'recall', 'lab'].includes(initialHash)) {
   ui.tab = initialHash;
 }
 buildRecallQueue();

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hemeward-pwa-v6';
+const CACHE_NAME = 'hemeward-pwa-v7';
 
 const PRECACHE_URLS = [
   './',
@@ -8,6 +8,8 @@ const PRECACHE_URLS = [
   './js/app.js',
   './js/backboneView.js',
   './js/heparinView.js',
+  './js/hemostasisView.js',
+  './hemostasis/index.html',
   './js/state.js',
   './js/data/backbone.js',
   './js/data/heparin.js',

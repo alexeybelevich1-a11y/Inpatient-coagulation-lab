@@ -37,6 +37,13 @@
   ],
   "shortcuts": [
     {
+      "name": "Hemostasis, Step by Step",
+      "short_name": "Hemostasis",
+      "description": "Animated vessel walkthrough, cascade lenses, lab decoder, drug map and bedside cases",
+      "url": "./index.html#hemostasis",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
       "name": "Heparin Drips Lab",
       "short_name": "Heparin",
       "description": "7-lesson IV UFH bedside course, dosing & protamine calculators, and quick reference",

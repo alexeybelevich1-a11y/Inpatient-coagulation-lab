@@ -314,8 +314,8 @@ button {
   background: var(--bg-elevated);
   border-top: 1px solid var(--border);
   padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
-  grid-template-columns: repeat(6, 1fr);
-  gap: 0.15rem;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 0.1rem;
 }
 
 .mobile-tab {
@@ -1251,4 +1251,34 @@ kbd {
     background: #fff !important;
     color: #111 !important;
   }
+}
+
+/* =========================================================================
+   Hemostasis, Step by Step (embedded tutor)
+   ========================================================================= */
+.hemo-intro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+.hemo-frame-wrap {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 10px);
+  overflow: hidden;
+  background: var(--bg-elevated);
+}
+.hemo-frame {
+  display: block;
+  width: 100%;
+  height: 85vh; /* replaced by the content height once loaded */
+  border: 0;
+}
+@media (max-width: 780px) {
+  .mobile-tab-label { font-size: 0.6rem; }
+}
+@media print {
+  .hemo-intro .btn { display: none; }
 }
