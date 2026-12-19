@@ -56,31 +56,23 @@
       <!-- Desktop Navigation -->
       <nav class="desktop-nav" aria-label="Primary Sections">
         <div class="desktop-nav-inner" id="desktop-nav-tabs">
-          <button type="button" class="nav-tab active" data-tab="backbone">
-            <span class="nav-tab-label">Backbone</span>
-          </button>
-          <button type="button" class="nav-tab" data-tab="hemostasis">
-            <span class="nav-tab-label">Hemostasis</span>
-          </button>
-          <button type="button" class="nav-tab" data-tab="course">
-            <span class="nav-tab-label">Modules</span>
+          <button type="button" class="nav-tab active" data-tab="learn">
+            <span class="nav-tab-label">Learn</span>
           </button>
           <button type="button" class="nav-tab" data-tab="heparin">
             <span class="nav-tab-label">Heparin Drips</span>
             <span class="nav-badge" id="heparin-nav-badge">0/7</span>
           </button>
-          <span class="nav-divider" aria-hidden="true"></span>
           <button type="button" class="nav-tab" data-tab="cases">
             <span class="nav-tab-label">Cases</span>
-            <span class="nav-badge" id="cases-nav-badge">0/12</span>
+            <span class="nav-badge" id="cases-nav-badge">0/14</span>
           </button>
           <button type="button" class="nav-tab" data-tab="recall">
             <span class="nav-tab-label">Recall</span>
             <span class="nav-badge" id="recall-nav-badge">Due</span>
           </button>
-          <span class="nav-divider" aria-hidden="true"></span>
           <button type="button" class="nav-tab" data-tab="lab">
-            <span class="nav-tab-label">Lab &amp; Reversal</span>
+            <span class="nav-tab-label">Reference</span>
           </button>
         </div>
       </nav>
@@ -88,38 +80,30 @@
 
     <!-- Main Content Area -->
     <main id="app-main" class="main-content" tabindex="-1">
-      <div class="loading-state">Loading inpatient hematology backbone&hellip;</div>
+      <div class="loading-state">Loading&hellip;</div>
     </main>
 
     <!-- Mobile Bottom Tab Bar -->
     <nav class="mobile-nav" aria-label="Mobile Navigation" id="mobile-nav-tabs">
-      <button type="button" class="mobile-tab active" data-tab="backbone">
-        <span class="mobile-tab-icon">📋</span>
-        <span class="mobile-tab-label">Backbone</span>
-      </button>
-      <button type="button" class="mobile-tab" data-tab="hemostasis">
-        <span class="mobile-tab-icon">🩸</span>
-        <span class="mobile-tab-label">Clotting</span>
-      </button>
-      <button type="button" class="mobile-tab" data-tab="course">
-        <span class="mobile-tab-icon">📚</span>
-        <span class="mobile-tab-label">Modules</span>
+      <button type="button" class="mobile-tab active" data-tab="learn">
+        <svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>
+        <span class="mobile-tab-label">Learn</span>
       </button>
       <button type="button" class="mobile-tab" data-tab="heparin">
-        <span class="mobile-tab-icon">💧</span>
+        <svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg>
         <span class="mobile-tab-label">Heparin</span>
       </button>
       <button type="button" class="mobile-tab" data-tab="cases">
-        <span class="mobile-tab-icon">📟</span>
+        <svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>
         <span class="mobile-tab-label">Cases</span>
       </button>
       <button type="button" class="mobile-tab" data-tab="recall">
-        <span class="mobile-tab-icon">⚡</span>
+        <svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.6"/><path d="M4 4v4h4"/></svg>
         <span class="mobile-tab-label">Recall</span>
       </button>
       <button type="button" class="mobile-tab" data-tab="lab">
-        <span class="mobile-tab-icon">🧪</span>
-        <span class="mobile-tab-label">Lab &amp; Rx</span>
+        <svg class="mobile-tab-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg>
+        <span class="mobile-tab-label">Reference</span>
       </button>
     </nav>
   </div>

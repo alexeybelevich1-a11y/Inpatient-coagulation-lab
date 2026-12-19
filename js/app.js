@@ -1,4 +1,4 @@
-import { CASCADE_FACTORS, AUXILIARY_FACTORS, MNEMONICS, CONCEPT_LABELS } from './data/factors.js';
+import { CASCADE_FACTORS, CONCEPT_LABELS } from './data/factors.js';
 import { BACKBONE_SVG_NODES, BACKBONE_SHEET_ITEMS, GUIDED_BACKBONE_STEPS } from './data/backbone.js';
 import { HEPARIN_LESSONS } from './data/heparin.js';
 import { MODULES } from './data/modules.js';
@@ -14,7 +14,9 @@ const state = new CourseState();
 
 // Ephemeral UI View State
 const ui = {
-  tab: 'backbone',
+  tab: 'hemostasis',
+  learnLast: 'hemostasis', // last Learn sub-page visited
+  recallMode: 'cards', // 'cards' | 'sprint' | 'labs'
   expandedModuleId: null,
 
   // Backbone Study Sheet
@@ -58,7 +60,7 @@ const ui = {
   sessionReviewed: 0,
 
   // Lab & Reversal
-  labMode: 'quiz', // 'quiz' | 'decoder' | 'matrix'
+  labMode: 'decoder', // Reference: 'decoder' | 'matrix'
   labQuizIdx: 0,
   labQuizChosen: null,
   decoder: {
@@ -135,21 +137,37 @@ function syncHeaderBadges() {
       : `${dueCount} Due`;
   }
 
+  const group = navGroup(ui.tab);
   document.querySelectorAll('[data-tab]').forEach((btn) => {
-    btn.classList.toggle('active', btn.dataset.tab === ui.tab);
+    btn.classList.toggle('active', btn.dataset.tab === group);
   });
 }
 
+// Top-level navigation: Learn (Hemostasis, Backbone, Modules) · Heparin · Cases · Recall · Reference
+const LEARN_PAGES = ['hemostasis', 'backbone', 'course'];
+const VALID_TABS = [...LEARN_PAGES, 'heparin', 'cases', 'recall', 'lab'];
+
+function navGroup(tab) {
+  return LEARN_PAGES.includes(tab) ? 'learn' : tab;
+}
+
+function resolveTab(tab) {
+  if (tab === 'learn') return ui.learnLast;
+  if (tab === 'cascade') {
+    ui.recallMode = 'sprint';
+    return 'recall';
+  }
+  if (tab === 'reference') return 'lab';
+  return VALID_TABS.includes(tab) ? tab : 'hemostasis';
+}
+
 function setTab(tab, opts = {}) {
-  const valid = ['backbone', 'hemostasis', 'course', 'heparin', 'cascade', 'cases', 'recall', 'lab'];
-  ui.tab = valid.includes(tab) ? tab : 'backbone';
+  ui.tab = resolveTab(tab);
+  if (LEARN_PAGES.includes(ui.tab)) ui.learnLast = ui.tab;
+  if (opts.recallMode) ui.recallMode = opts.recallMode;
   if (opts.recallFilter) {
     ui.recallFilter = opts.recallFilter;
     buildRecallQueue();
-  }
-  if (opts.cascadeMode) {
-    ui.cascadeMode = opts.cascadeMode;
-    if (ui.cascadeMode === 'quiz' && ui.cascadeQuizQueue.length === 0) startCascadeQuiz();
   }
   if (opts.backboneMode) {
     ui.backbone.mode = opts.backboneMode;
@@ -159,6 +177,45 @@ function setTab(tab, opts = {}) {
   }
   render();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* =========================================================================
+   LEARN: START-HERE PATH (also the Learn sub-navigation and progress)
+   ========================================================================= */
+function hemostasisStep() {
+  try {
+    const st = JSON.parse(localStorage.getItem('hemo-v1') || '{}');
+    return Number.isFinite(st.step) ? st.step : 0;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function renderLearnPath() {
+  const summary = state.getMasterySummary();
+  const step = hemostasisStep();
+  const items = [
+    { sub: 'hemostasis', title: 'Hemostasis', note: step > 0 ? `Step ${step} of 10` : 'How a clot forms' },
+    { sub: 'backbone', title: 'Backbone', note: 'One-page summary' },
+    { sub: 'course', title: 'Modules', note: `${summary.completedModules} of ${summary.totalModules} done` },
+    { sub: 'cases', title: 'Cases', note: `${summary.completedCases} of ${summary.totalCases} solved` }
+  ];
+  return `
+    <nav class="learn-path" id="learn-path" aria-label="Learning path">
+      ${items
+        .map(
+          (it, i) => `
+          <button type="button" class="learn-step ${ui.tab === it.sub ? 'active' : ''}"
+            ${it.sub === 'cases' ? 'data-action="go-cases"' : `data-action="go-learn" data-sub="${it.sub}"`}
+            ${ui.tab === it.sub ? 'aria-current="page"' : ''}>
+            <span class="learn-step-num">${i + 1}</span>
+            <span class="learn-step-text"><strong>${it.title}</strong><small>${it.note}</small></span>
+          </button>
+        `
+        )
+        .join('<span class="learn-step-sep" aria-hidden="true">›</span>')}
+    </nav>
+  `;
 }
 
 /* =========================================================================
@@ -188,38 +245,13 @@ function renderCourseView() {
           </div>
           <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
             <button type="button" class="btn btn-danger-soft" data-action="drill-weak-spots">
-              ⚡ Drill Difficult Concepts Now
+              Drill Difficult Concepts Now
             </button>
           </div>
         </div>
       </div>
     `
     : '';
-
-  const statsHtml = `
-    <div class="grid-4" style="margin-bottom: 1.4rem;">
-      <div class="card">
-        <div style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">OVERALL MASTERY</div>
-        <div class="mono" style="font-size:1.55rem; font-weight:800; margin:0.2rem 0 0.45rem;">${summary.pct}%</div>
-        <div class="progress-track"><div class="progress-fill" style="width:${summary.pct}%"></div></div>
-      </div>
-      <div class="card card-interactive" data-action="go-cases" role="button" tabindex="0">
-        <div style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">CLINICAL CASES SOLVED</div>
-        <div class="mono" style="font-size:1.55rem; font-weight:800; margin:0.2rem 0 0.2rem;">${summary.completedCases} / ${summary.totalCases}</div>
-        <div style="font-size:0.78rem; color:var(--accent);">36 progressive bedside stages &rarr;</div>
-      </div>
-      <div class="card card-interactive" data-action="go-recall" role="button" tabindex="0">
-        <div style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">ACTIVE RECALL CARDS</div>
-        <div class="mono" style="font-size:1.55rem; font-weight:800; margin:0.2rem 0 0.2rem;">${summary.masteredCards} / ${summary.totalCards}</div>
-        <div style="font-size:0.78rem; color:var(--accent);">${state.getDueCardsCount()} cards due for review &rarr;</div>
-      </div>
-      <div class="card card-interactive" data-action="go-heparin" role="button" tabindex="0">
-        <div style="font-size:0.76rem; color:var(--text-muted); font-weight:600;">HEPARIN DRIPS LAB</div>
-        <div class="mono" style="font-size:1.55rem; font-weight:800; margin:0.2rem 0 0.2rem;">${summary.completedHeparin} / ${summary.totalHeparin}</div>
-        <div style="font-size:0.78rem; color:var(--accent);">7 lessons &amp; 2 calculators &rarr;</div>
-      </div>
-    </div>
-  `;
 
   const modulesHtml = MODULES.map((mod) => {
     const isExpanded = ui.expandedModuleId === mod.id;
@@ -315,40 +347,22 @@ function renderCourseView() {
     `;
   }).join('');
 
-  const mnemonicsHtml = MNEMONICS.map(
-    (m) => `
-    <div class="card">
-      <span class="badge badge-extrinsic" style="margin-bottom:0.45rem;">${escapeHtml(m.tag)}</span>
-      <div style="font-weight:700; font-size:0.94rem; margin-bottom:0.3rem;">${escapeHtml(m.title)}</div>
-      <div style="font-size:0.84rem; color:var(--text-muted); line-height:1.55;">${escapeHtml(m.body)}</div>
-    </div>
-  `
-  ).join('');
-
   return `
     ${weakSectionHtml}
-    ${statsHtml}
 
     <div class="section-header">
       <div>
-        <h2 class="section-title">Structured Hospitalist Curriculum</h2>
+        <h2 class="section-title">Modules</h2>
         <p class="section-subtitle">Five short modules. Read the pearls, then take the 3-question checkpoint.</p>
       </div>
     </div>
     ${modulesHtml}
 
-    <div class="section-header" style="margin-top:2rem;">
-      <div>
-        <h2 class="section-title">Rapid Memory Hooks (Zero Rote Roman-Numeral Soup)</h2>
-        <p class="section-subtitle">Six mental anchors engineered for acute inpatient consults</p>
-      </div>
-    </div>
-    <div class="grid-3">${mnemonicsHtml}</div>
   `;
 }
 
 /* =========================================================================
-   VIEW 2: INTERACTIVE CASCADE TRAINER (MAP + SLOT SPRINT + KINETICS)
+   RECALL MODE: 10-FACTOR CASCADE SPRINT
    ========================================================================= */
 function startCascadeQuiz() {
   const shuffled = [...CASCADE_FACTORS].sort(() => Math.random() - 0.5);
@@ -358,71 +372,8 @@ function startCascadeQuiz() {
   ui.cascadeQuizFeedback = null;
 }
 
-function renderCascadeView() {
-  const modeTabs = `
-    <div class="section-header">
-      <div>
-        <h2 class="section-title">Interactive Coagulation Cascade Trainer</h2>
-        <p class="section-subtitle">Flip masked factors from memory, run a 10-slot active-recall sprint, or compare factor half-lives</p>
-      </div>
-      <div class="segmented">
-        <button type="button" class="seg-btn ${ui.cascadeMode === 'map' ? 'active' : ''}" data-action="set-cascade-mode" data-mode="map">Masked Recall Map</button>
-        <button type="button" class="seg-btn ${ui.cascadeMode === 'quiz' ? 'active' : ''}" data-action="set-cascade-mode" data-mode="quiz">Slot-Match Quiz</button>
-        <button type="button" class="seg-btn ${ui.cascadeMode === 'kinetics' ? 'active' : ''}" data-action="set-cascade-mode" data-mode="kinetics">Half-Lives &amp; Cofactors</button>
-      </div>
-    </div>
-  `;
-
-  if (ui.cascadeMode === 'kinetics') {
-    const sorted = [...CASCADE_FACTORS].sort((a, b) => a.halfLifeHours - b.halfLifeHours);
-    const maxLog = Math.log10(260);
-    return `
-      ${modeTabs}
-      <div class="card" style="margin-bottom:1.2rem;">
-        <h3 style="margin:0 0 0.25rem; font-size:1.05rem;">Clotting Factor Half-Life Comparison (Shortest &rarr; Longest)</h3>
-        <p style="margin:0 0 0.9rem; font-size:0.84rem; color:var(--text-muted);">
-          Notice why <strong>Factor VII (4–6h)</strong> spikes the INR first while <strong>Factor II (60–72h)</strong> dictates the 5-day heparin bridge, and why <strong>Factor XIII (9–12d)</strong> requires infrequent dosing.
-        </p>
-        <div>
-          ${sorted
-            .map((f) => {
-              const pct = Math.max(10, Math.round((Math.log10(f.halfLifeHours + 1) / maxLog) * 100));
-              const color = f.tags.includes('vitk')
-                ? 'var(--extrinsic)'
-                : f.pathway === 'intrinsic'
-                ? 'var(--intrinsic)'
-                : f.pathway === 'crosslink'
-                ? 'var(--cross)'
-                : 'var(--common)';
-              return `
-              <div class="hl-row">
-                <div><strong>Factor ${f.roman}</strong> <span style="color:var(--text-muted); font-size:0.75rem;">${f.tags.includes('vitk') ? '(Vit K)' : ''}</span></div>
-                <div class="hl-bar-bg"><div class="hl-bar-fill" style="width:${pct}%; background:${color};"></div></div>
-                <div class="mono" style="text-align:right; color:var(--text-muted);">${escapeHtml(f.halfLifeLabel.split(' ')[0])} ${escapeHtml(f.halfLifeLabel.split(' ')[1] || '')}</div>
-              </div>
-            `;
-            })
-            .join('')}
-        </div>
-      </div>
-
-      <h3 style="margin:1.2rem 0 0.7rem; font-size:1.05rem;">Essential Non-Numeral Coagulation Proteins</h3>
-      <div class="grid-3">
-        ${AUXILIARY_FACTORS.map(
-          (a) => `
-          <div class="card">
-            <div style="font-weight:800; font-size:0.98rem; margin-bottom:0.25rem;">${escapeHtml(a.name)}</div>
-            <div style="font-size:0.78rem; color:var(--accent); font-weight:600; margin-bottom:0.4rem;">${escapeHtml(a.role)}</div>
-            <div class="mono" style="font-size:0.76rem; color:var(--text-muted); margin-bottom:0.5rem;">t&frac12;: ${escapeHtml(a.halfLifeLabel)} &middot; ${escapeHtml(a.synthesis)}</div>
-            <div style="font-size:0.84rem; color:var(--text-muted); line-height:1.5;">${escapeHtml(a.pearl)}</div>
-          </div>
-        `
-        ).join('')}
-      </div>
-    `;
-  }
-
-  if (ui.cascadeMode === 'quiz') {
+function renderCascadeSprint(headerHtml) {
+  {
     if (ui.cascadeQuizQueue.length === 0) startCascadeQuiz();
     const done = ui.cascadeQuizIndex >= ui.cascadeQuizQueue.length;
     const targetId = done ? null : ui.cascadeQuizQueue[ui.cascadeQuizIndex];
@@ -434,7 +385,7 @@ function renderCascadeView() {
       return `
         <div class="factor-node ${isTarget ? 'quiz-target' : ''}" style="min-height:66px;">
           <div style="font-weight:800; font-size:0.92rem;">
-            ${alreadyPassed ? `Factor ${f.roman}` : isTarget ? '🎯 WHICH FACTOR?' : '?'}
+            ${alreadyPassed ? `Factor ${f.roman}` : isTarget ? 'Which factor?' : '?'}
           </div>
           <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(f.slotHint)}</div>
         </div>
@@ -442,7 +393,7 @@ function renderCascadeView() {
     };
 
     return `
-      ${modeTabs}
+      ${headerHtml}
       <div class="card" style="margin-bottom:1rem;">
         ${
           done
@@ -455,7 +406,6 @@ function renderCascadeView() {
               </p>
               <div style="display:flex; justify-content:center; gap:0.6rem; flex-wrap:wrap;">
                 <button type="button" class="btn btn-accent" data-action="restart-cascade-quiz">Run Another 10-Factor Sprint</button>
-                <button type="button" class="btn" data-action="set-cascade-mode" data-mode="map">Back to Recall Map</button>
               </div>
             </div>
           `
@@ -468,7 +418,7 @@ function renderCascadeView() {
               <button type="button" class="btn btn-sm" data-action="restart-cascade-quiz">Restart Sprint</button>
             </div>
             <div style="font-weight:700; font-size:1rem; margin-bottom:0.35rem;">
-              Identify the highlighted 🎯 slot: <span style="color:var(--accent);">${escapeHtml(targetFactor.slotHint)}</span>
+              Identify the highlighted slot: <span style="color:var(--accent);">${escapeHtml(targetFactor.slotHint)}</span>
             </div>
             <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.85rem;">
               <strong>Clinical Clue:</strong> t&frac12; ${escapeHtml(targetFactor.halfLifeLabel)} &middot; ${escapeHtml(targetFactor.synthesis)} &mdash; ${escapeHtml(targetFactor.disorder)}
@@ -513,13 +463,13 @@ function renderCascadeView() {
         </div>
         <div class="cascade-arms">
           <div class="pathway-box pathway-common">
-            <strong style="font-size:0.86rem;">&searr; Common Pathway &swarr; (Prolongs BOTH PT &amp; aPTT)</strong>
+            <strong style="font-size:0.86rem;">&searr; Common Pathway &swarr; (Prolongs both PT &amp; aPTT)</strong>
             <div class="factor-grid-4">
               ${CASCADE_FACTORS.filter((f) => f.pathway === 'common').map(renderQuizSlot).join('')}
             </div>
           </div>
           <div class="pathway-box pathway-cross">
-            <strong style="font-size:0.86rem;">Fibrin Cross-Linker (Normal PT/aPTT!)</strong>
+            <strong style="font-size:0.86rem;">Fibrin Cross-Linker (Normal PT/aPTT)</strong>
             <div style="margin-top:0.65rem;">
               ${CASCADE_FACTORS.filter((f) => f.pathway === 'crosslink').map(renderQuizSlot).join('')}
             </div>
@@ -529,176 +479,6 @@ function renderCascadeView() {
     `;
   }
 
-  // Default Sub-mode: Masked Recall Map
-  const filterDefs = [
-    { id: 'all', label: 'All Factors' },
-    { id: 'pt', label: 'PT / INR' },
-    { id: 'aptt', label: 'aPTT' },
-    { id: 'vitk', label: 'Vit K / 4F-PCC' },
-    { id: 'cryo', label: 'Cryoprecipitate' },
-    { id: 'endothelial', label: 'Endothelial (Non-Liver)' },
-    { id: 'normallabs', label: 'Normal-Lab Bleeder' }
-  ];
-
-  const filterBannerText = {
-    pt: 'PT / INR evaluates Extrinsic (Factor VII) + Common Pathway (Factors X, V, II, I).',
-    aptt: 'aPTT evaluates Intrinsic (Factors XII, XI, IX, VIII) + Common Pathway (Factors X, V, II, I).',
-    vitk: 'Vitamin K & 4-Factor PCC ("1972"): Factors X, IX, VII, II (plus endogenous anticoagulants Protein C & S).',
-    cryo: 'Cryoprecipitate ("CRYO-5"): Fibrinogen (I), Factor VIII, vWF, Factor XIII, and Fibronectin.',
-    endothelial: 'Endothelial synthesis: Factor VIII (+ vWF carrier) — stays NORMAL or ELEVATED in cirrhosis!',
-    normallabs: 'Factor XIII cross-links fibrin AFTER clot-time endpoints — severe deficiency bleeds with 100% normal PT & aPTT!'
-  }[ui.cascadeFilter];
-
-  const renderMapNode = (f) => {
-    const isRevealed = ui.revealedSet.has(f.id);
-    const isSelected = ui.selectedFactorId === f.id;
-    const matches = ui.cascadeFilter === 'all' || f.tags.includes(ui.cascadeFilter);
-    const cls = [
-      'factor-node',
-      isSelected ? 'selected' : '',
-      !matches ? 'dimmed' : ui.cascadeFilter !== 'all' ? 'highlighted' : ''
-    ].join(' ');
-
-    return `
-      <button type="button" class="${cls}" data-action="click-factor" data-id="${f.id}">
-        ${
-          isRevealed
-            ? `
-            <div style="display:flex; justify-content:space-between; align-items:baseline; width:100%; gap:0.35rem;">
-              <span class="factor-roman">F-${f.roman}</span>
-              <span class="mono" style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(f.halfLifeLabel.split(' ')[0])}</span>
-            </div>
-            <div style="font-size:0.76rem; color:var(--text-muted); margin-top:0.25rem;">${escapeHtml(f.name)}</div>
-          `
-            : `
-            <div style="display:flex; justify-content:space-between; align-items:baseline; width:100%;">
-              <span class="factor-roman mono" style="color:var(--accent);">?</span>
-              <span style="font-size:0.72rem; color:var(--text-muted);">Recall</span>
-            </div>
-            <div style="font-size:0.75rem; color:var(--text-muted); margin-top:0.25rem;">${escapeHtml(f.slotHint)}</div>
-          `
-        }
-      </button>
-    `;
-  };
-
-  const selected = CASCADE_FACTORS.find((f) => f.id === ui.selectedFactorId);
-  const isWeak = selected ? Boolean(state.data.weakConcepts[selected.conceptTag]) : false;
-
-  return `
-    ${modeTabs}
-
-    <div class="card" style="margin-bottom:1rem; padding:0.85rem 1rem;">
-      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.65rem;">
-        <div style="display:flex; flex-wrap:wrap; gap:0.35rem;">
-          ${filterDefs
-            .map(
-              (fd) => `
-              <button type="button" class="btn btn-sm ${ui.cascadeFilter === fd.id ? 'btn-accent' : ''}"
-                data-action="set-cascade-filter" data-filter="${fd.id}">
-                ${escapeHtml(fd.label)}
-              </button>
-            `
-            )
-            .join('')}
-        </div>
-        <div style="display:flex; align-items:center; gap:0.5rem;">
-          <span class="mono" style="font-size:0.78rem; color:var(--text-muted);">${ui.revealedSet.size}/10 unmasked</span>
-          <button type="button" class="btn btn-sm" data-action="toggle-reveal-all">
-            ${ui.revealedSet.size === CASCADE_FACTORS.length ? 'Mask All (Active Recall)' : 'Reveal All'}
-          </button>
-        </div>
-      </div>
-      ${filterBannerText ? `<div class="callout" style="margin-top:0.7rem; padding:0.55rem 0.85rem; font-size:0.82rem;">${escapeHtml(filterBannerText)}</div>` : ''}
-    </div>
-
-    <div class="cascade-board">
-      <div class="cascade-arms">
-        <div class="pathway-box pathway-intrinsic">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:0.9rem;">Intrinsic Pathway <span class="badge badge-intrinsic">aPTT</span></strong>
-            <span style="font-size:0.76rem; color:var(--text-muted);">12 &rarr; 11 &rarr; 9 (+ 8)</span>
-          </div>
-          <div class="factor-grid-4">
-            ${CASCADE_FACTORS.filter((f) => f.pathway === 'intrinsic').map(renderMapNode).join('')}
-          </div>
-        </div>
-
-        <div class="pathway-box pathway-extrinsic">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:0.9rem;">Extrinsic <span class="badge badge-extrinsic">PT / INR</span></strong>
-            <span style="font-size:0.76rem; color:var(--text-muted);">TF + 7</span>
-          </div>
-          <div style="margin-top:0.65rem;">
-            ${CASCADE_FACTORS.filter((f) => f.pathway === 'extrinsic').map(renderMapNode).join('')}
-          </div>
-        </div>
-      </div>
-
-      <div class="cascade-arms">
-        <div class="pathway-box pathway-common">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:0.9rem;">&searr; Common Pathway &swarr; <span class="badge badge-common">PT &amp; aPTT</span></strong>
-            <span style="font-size:0.76rem; color:var(--text-muted);">$10 &middot; $5 &middot; $2 &middot; $1</span>
-          </div>
-          <div class="factor-grid-4">
-            ${CASCADE_FACTORS.filter((f) => f.pathway === 'common').map(renderMapNode).join('')}
-          </div>
-        </div>
-
-        <div class="pathway-box pathway-cross">
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <strong style="font-size:0.9rem;">Cross-Linker <span class="badge badge-cross">Normal Labs!</span></strong>
-          </div>
-          <div style="margin-top:0.65rem;">
-            ${CASCADE_FACTORS.filter((f) => f.pathway === 'crosslink').map(renderMapNode).join('')}
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Factor Clinical Inspector -->
-    <div class="card" style="margin-top:1rem;">
-      ${
-        selected
-          ? `
-          <div style="display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:0.75rem; margin-bottom:0.65rem;">
-            <div>
-              <h3 style="margin:0; font-size:1.15rem;">Factor ${selected.roman} — ${escapeHtml(selected.name)}</h3>
-              <div class="mono" style="font-size:0.8rem; color:var(--text-muted); margin-top:0.15rem;">
-                Half-life: <strong>${escapeHtml(selected.halfLifeLabel)}</strong> &middot; Synthesis: <strong>${escapeHtml(selected.synthesis)}</strong>
-              </div>
-            </div>
-            <button type="button" class="btn btn-sm ${isWeak ? 'btn-danger-soft' : ''}" data-action="bookmark-concept" data-concept="${selected.conceptTag}">
-              ${isWeak ? '🔥 Flagged as Difficult (Click to Clear)' : '📌 Flag Concept as Difficult'}
-            </button>
-          </div>
-          <div class="callout" style="margin-bottom:0.75rem; font-size:0.85rem;">
-            <strong>Memory Hook:</strong> ${escapeHtml(selected.mnemonic)}
-          </div>
-          <div class="grid-3">
-            <div>
-              <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Associated Disorders</div>
-              <div style="font-size:0.86rem; margin-top:0.2rem;">${escapeHtml(selected.disorder)}</div>
-            </div>
-            <div>
-              <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Bedside Phenotype</div>
-              <div style="font-size:0.86rem; margin-top:0.2rem;">${escapeHtml(selected.bleedingPattern)}</div>
-            </div>
-            <div>
-              <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Acute Inpatient Treatment</div>
-              <div style="font-size:0.86rem; margin-top:0.2rem;">${escapeHtml(selected.treatment)}</div>
-            </div>
-          </div>
-        `
-          : `
-          <div style="color:var(--text-muted); font-size:0.9rem;">
-            <strong>Active Recall Tip:</strong> Mentally name the Roman numeral, half-life, and bleeding disorder for a slot above, then click its <span class="mono">?</span> card to check yourself!
-          </div>
-        `
-      }
-    </div>
-  `;
 }
 
 /* =========================================================================
@@ -730,10 +510,10 @@ function renderCasesView() {
     <div class="section-header">
       <div>
         <h2 class="section-title">Clinical Cases</h2>
-        <p class="section-subtitle">Multi-stage progressive inpatient scenarios — interpret labs, choose confirmatory tests, and manage acute complications</p>
+        <p class="section-subtitle">Inpatient scenarios that unfold in stages. Each links to the physiology behind it.</p>
       </div>
       <div class="segmented">
-        <button type="button" class="seg-btn ${ui.caseFilter === 'all' ? 'active' : ''}" data-action="set-case-filter" data-filter="all">All (12)</button>
+        <button type="button" class="seg-btn ${ui.caseFilter === 'all' ? 'active' : ''}" data-action="set-case-filter" data-filter="all">All (${CLINICAL_CASES.length})</button>
         <button type="button" class="seg-btn ${ui.caseFilter === 'unsolved' ? 'active' : ''}" data-action="set-case-filter" data-filter="unsolved">Unsolved</button>
         <button type="button" class="seg-btn ${ui.caseFilter === 'High-Yield Trap' ? 'active' : ''}" data-action="set-case-filter" data-filter="High-Yield Trap">Traps</button>
         <button type="button" class="seg-btn ${ui.caseFilter === 'weak' ? 'active' : ''}" data-action="set-case-filter" data-filter="weak">Weak Spots</button>
@@ -759,14 +539,11 @@ function renderCasesView() {
                   <button type="button" class="card card-interactive"
                     style="text-align:left; padding:0.75rem 0.85rem; border-color:${isCurrent ? 'var(--accent)' : 'var(--border)'};"
                     data-action="select-case" data-case="${c.id}">
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem; margin-bottom:0.2rem;">
-                      <span style="font-size:0.72rem; color:var(--text-muted); font-weight:700;">CASE ${CLINICAL_CASES.indexOf(c) + 1}</span>
-                      <div style="display:flex; gap:0.25rem;">
-                        ${hasWeak ? `<span class="badge badge-danger">Review</span>` : ''}
-                        ${done ? `<span class="badge badge-success">✓ Solved</span>` : `<span class="badge badge-common">${escapeHtml(c.difficulty)}</span>`}
-                      </div>
+                    <div style="display:flex; justify-content:space-between; align-items:baseline; gap:0.5rem;">
+                      <div style="font-weight:700; font-size:0.9rem; line-height:1.3;">${escapeHtml(c.title)}</div>
+                      ${done ? `<span class="badge badge-success">Solved</span>` : hasWeak ? `<span class="badge badge-danger">Review</span>` : ''}
                     </div>
-                    <div style="font-weight:700; font-size:0.87rem; line-height:1.3;">${escapeHtml(c.title)}</div>
+                    <div style="font-size:0.78rem; color:var(--text-muted); margin-top:0.15rem; line-height:1.35;">${escapeHtml(c.summary || '')}</div>
                   </button>
                 `;
                 })
@@ -778,10 +555,13 @@ function renderCasesView() {
       <div class="card">
         <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-start; gap:0.6rem; margin-bottom:0.75rem;">
           <div>
-            <span class="badge badge-extrinsic">${escapeHtml(activeCase.setting)}</span>
-            <h3 style="margin:0.35rem 0 0; font-size:1.2rem;">${escapeHtml(activeCase.title)}</h3>
+            <div style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">${escapeHtml(activeCase.setting)} &middot; ${escapeHtml(activeCase.difficulty)}</div>
+            <h3 style="margin:0.25rem 0 0; font-size:1.2rem;">${escapeHtml(activeCase.title)}</h3>
           </div>
-          <button type="button" class="btn btn-sm" data-action="reset-case" data-case="${activeCase.id}">Reset Case</button>
+          <div style="display:flex; gap:0.4rem; flex-wrap:wrap;">
+            ${activeCase.physiologyStep !== undefined ? `<button type="button" class="btn btn-sm" data-action="go-hemo-step" data-step="${activeCase.physiologyStep}">Physiology: step ${activeCase.physiologyStep}</button>` : ''}
+            <button type="button" class="btn btn-sm" data-action="reset-case" data-case="${activeCase.id}">Reset</button>
+          </div>
         </div>
 
         <p style="font-size:0.92rem; line-height:1.6; white-space:pre-line; margin:0 0 0.9rem;">${escapeHtml(activeCase.vignette)}</p>
@@ -789,7 +569,7 @@ function renderCasesView() {
         <!-- EHR Lab Panel -->
         <table class="ehr-labs" style="margin-bottom:1.15rem;">
           <thead>
-            <tr><th>Assay</th><th>Patient Result</th><th>Reference</th></tr>
+            <tr><th>Test</th><th>Result</th><th>Reference</th></tr>
           </thead>
           <tbody>
             ${activeCase.labs
@@ -840,7 +620,7 @@ function renderCasesView() {
                 ${
                   answered
                     ? `<div class="callout ${isRight ? 'callout-success' : 'callout-danger'}" style="margin-top:0.8rem; font-size:0.86rem;">
-                         <strong>${isRight ? '✓ Clinical Reasoning:' : '✗ Missed (Concept Queued for Spaced Repetition — Try Selecting Correct Option if Needed):'}</strong>
+                         <strong>${isRight ? 'Correct.' : 'Not quite. Added to your review queue; you can try again.'}</strong>
                          ${escapeHtml(st.feedback)}
                        </div>`
                     : ''
@@ -855,8 +635,8 @@ function renderCasesView() {
           cProg.completed
             ? `
             <div style="margin-top:1.1rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
-              <span class="badge badge-success" style="font-size:0.82rem; padding:0.35rem 0.75rem;">✓ All 3 Stages Completed</span>
-              <button type="button" class="btn btn-accent" data-action="next-case" data-case="${activeCase.id}">Next Clinical Consult &rarr;</button>
+              <span class="badge badge-success" style="font-size:0.82rem; padding:0.35rem 0.75rem;">All ${activeCase.stages.length} stages complete</span>
+              <button type="button" class="btn btn-accent" data-action="next-case" data-case="${activeCase.id}">Next case &rarr;</button>
             </div>
           `
             : ''
@@ -911,7 +691,7 @@ function advanceRecallCard(grade) {
   if (grade === 1) {
     const insertIdx = Math.min(3, ui.recallQueue.length);
     ui.recallQueue.splice(insertIdx, 0, currentId);
-    showToast('Marked Difficult — card will resurface in 3 prompts!');
+    showToast('Marked Difficult — card will resurface in 3 prompts.');
   }
 
   ui.recallCurrentId = ui.recallQueue[0] || null;
@@ -924,28 +704,50 @@ function renderRecallView() {
     buildRecallQueue();
   }
 
+  const modes = [
+    ['cards', 'Flashcards', 'Answer from memory, then flip. Cards you mark difficult come back sooner.'],
+    ['sprint', 'Cascade sprint', 'Place 10 factors on the cascade from clinical clues.'],
+    ['labs', 'Lab panels', 'Read a lab panel and pick the diagnosis and next step.']
+  ];
+  const current = modes.find((m) => m[0] === ui.recallMode) || modes[0];
+  const recallHeader = `
+    <div class="section-header">
+      <div>
+        <h2 class="section-title">Recall</h2>
+        <p class="section-subtitle">${current[2]}</p>
+      </div>
+      <div class="segmented">
+        ${modes
+          .map((m) => `<button type="button" class="seg-btn ${current[0] === m[0] ? 'active' : ''}" data-action="set-recall-mode" data-mode="${m[0]}">${m[1]}</button>`)
+          .join('')}
+      </div>
+    </div>
+  `;
+  if (current[0] === 'sprint') {
+    if (ui.cascadeQuizQueue.length === 0) startCascadeQuiz();
+    return renderCascadeSprint(recallHeader);
+  }
+  if (current[0] === 'labs') return renderLabView({ mode: 'quiz', header: recallHeader });
+
   const categories = [...new Set(FLASHCARDS.map((c) => c.category))];
   const card = FLASHCARDS.find((c) => c.id === ui.recallCurrentId);
   const weakCount = state.getWeakConceptEntries().length;
 
   return `
-    <div class="section-header">
-      <div>
-        <h2 class="section-title">Spaced-Repetition Active Recall</h2>
-        <p class="section-subtitle">Retrieve from memory before flipping. Cards graded <em>Difficult</em> automatically re-appear 3 prompts later.</p>
-      </div>
+    ${recallHeader}
+    <div class="filter-row">
       <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
         <button type="button" class="btn btn-sm ${ui.recallFilter === 'due' ? 'btn-accent' : ''}" data-action="set-recall-filter" data-filter="due">
-          Due Now (${state.getDueCardsCount()})
+          Due (${state.getDueCardsCount()})
         </button>
         <button type="button" class="btn btn-sm ${ui.recallFilter === 'weak' ? 'btn-danger-soft' : ''}" data-action="set-recall-filter" data-filter="weak">
-          🔥 Difficult Only (${weakCount})
+          Difficult (${weakCount})
         </button>
         <button type="button" class="btn btn-sm ${ui.recallFilter === 'all' ? 'btn-accent' : ''}" data-action="set-recall-filter" data-filter="all">
           All (${FLASHCARDS.length})
         </button>
         <select class="btn btn-sm" data-action="select-recall-category" aria-label="Filter by topic category">
-          <option value="">Topic Filter&hellip;</option>
+          <option value="">Topic&hellip;</option>
           ${categories
             .map(
               (cat) => `<option value="${escapeHtml(cat)}" ${ui.recallFilter === cat ? 'selected' : ''}>${escapeHtml(cat)}</option>`
@@ -966,7 +768,7 @@ function renderRecallView() {
                   <span class="badge badge-common">${escapeHtml(card.category)}</span>
                   ${
                     state.data.weakConcepts[card.conceptTag]
-                      ? `<span class="badge badge-danger">🔥 Difficult Concept</span>`
+                      ? `<span class="badge badge-danger">Difficult Concept</span>`
                       : ''
                   }
                 </div>
@@ -1000,13 +802,13 @@ function renderRecallView() {
                   </div>
                   <div class="grid-3">
                     <button type="button" class="btn btn-danger-soft" data-action="grade-card" data-grade="1">
-                      🔴 Difficult / Missed <kbd>1</kbd>
+                      Difficult / Missed <kbd>1</kbd>
                     </button>
                     <button type="button" class="btn btn-warning-soft" data-action="grade-card" data-grade="2">
-                      🟡 Hesitated <kbd>2</kbd>
+                      Hesitated <kbd>2</kbd>
                     </button>
                     <button type="button" class="btn btn-success-soft" data-action="grade-card" data-grade="3">
-                      🟢 Cold / Mastered <kbd>3</kbd>
+                      Cold / Mastered <kbd>3</kbd>
                     </button>
                   </div>
                 `
@@ -1041,7 +843,7 @@ function computeDecoderDiagnosis(d) {
       title: 'Isolated Prolonged PT / INR (Extrinsic Pathway — Factor VII)',
       causes: [
         'Early warfarin initiation (first 24–48h) or mild Vitamin K deficiency (NPO + broad-spectrum antibiotics)',
-        'Early acute hepatic synthetic dysfunction (Factor VII has shortest t½ of 4–6 hours!)',
+        'Early acute hepatic synthetic dysfunction (Factor VII has shortest t½ of 4–6 hours)',
         'Congenital Factor VII deficiency (rare) or recombinant VIIa artifact (shortens PT)'
       ],
       workup: 'Medication review, LFTs, 1:1 PT mixing study if unexplained, therapeutic Vitamin K trial.',
@@ -1054,21 +856,21 @@ function computeDecoderDiagnosis(d) {
       return {
         title: 'Isolated Prolonged aPTT — Corrects at 0h & 2h (Intrinsic Factor Deficiency)',
         causes: [
-          'If ACTIVE / PRIOR SURGICAL BLEEDING: Factor VIII (Hemophilia A or vWD!), Factor IX (Hemophilia B), or Factor XI (Hemophilia C)',
-          'If ZERO BLEEDING HISTORY despite extreme aPTT (>80s): Factor XII, Prekallikrein, or HMWK contact-factor deficiency!'
+          'If active / prior surgical bleeding: Factor VIII (Hemophilia A or vWD), Factor IX (Hemophilia B), or Factor XI (Hemophilia C)',
+          'If zero bleeding history despite extreme aPTT (>80s): Factor XII, Prekallikrein, or HMWK contact-factor deficiency.'
         ],
-        workup: 'Confirm fresh peripheral stick (exclude heparin line!); send Factor VIII, IX, XI, XII activities + vWF:Ag & vWF:RCo.',
-        tx: 'FXII deficiency: Reassure & proceed to OR without FFP! Hemophilia A: rFVIII (or DDAVP if mild). Hemophilia B: rFIX. vWD: DDAVP or Humate-P.'
+        workup: 'Confirm fresh peripheral stick (exclude heparin line); send Factor VIII, IX, XI, XII activities + vWF:Ag & vWF:RCo.',
+        tx: 'FXII deficiency: Reassure & proceed to OR without FFP. Hemophilia A: rFVIII (or DDAVP if mild). Hemophilia B: rFIX. vWD: DDAVP or Humate-P.'
       };
     }
     if (d.mix === 'prolongs_2h') {
       return {
-        title: 'MEDICAL EMERGENCY: Time/Temp-Dependent Inhibitor — Acquired Hemophilia A!',
+        title: 'Time- and temperature-dependent inhibitor: acquired hemophilia A (emergency)',
         causes: [
           'Acquired Factor VIII Autoantibody (elderly, postpartum, rheumatoid arthritis/SLE, solid or lymphoid malignancy)'
         ],
         workup: 'STAT Factor VIII activity (<5–10%) + Bethesda Inhibitor Titer (BU); check Hemoglobin serially & CT if flank/thigh pain.',
-        tx: 'If bleeding & titer >5 BU: Bypassing agent — rFVIIa (NovoSeven) or aPCC (FEIBA) or rpFVIII (human FVIII fails!) + Prednisone ± Rituximab/Cyclophosphamide.'
+        tx: 'If bleeding & titer >5 BU: Bypassing agent — rFVIIa (NovoSeven) or aPCC (FEIBA) or rpFVIII (human FVIII fails) + Prednisone ± Rituximab/Cyclophosphamide.'
       };
     }
     // fails_0h
@@ -1076,11 +878,11 @@ function computeDecoderDiagnosis(d) {
       return {
         title: 'Immediate Non-Correcting aPTT Without Bleeding — Lupus Anticoagulant (or Heparin Artifact)',
         causes: [
-          'Lupus Anticoagulant / Antiphospholipid Syndrome (in vitro phospholipid binding; causes DVT/PE/stroke & fetal loss in vivo!)',
-          'Always exclude unfractionated heparin contamination or dabigatran via Thrombin Time!'
+          'Lupus Anticoagulant / Antiphospholipid Syndrome (in vitro phospholipid binding; causes DVT/PE/stroke & fetal loss in vivo)',
+          'Always exclude unfractionated heparin contamination or dabigatran via Thrombin Time.'
         ],
         workup: 'Thrombin Time (rules out heparin/DTI); Dilute Russell Viper Venom Time (DRVVT) with hexagonal-phase phospholipid neutralization; anticardiolipin & anti-β2GPI.',
-        tx: 'NEVER withhold needed anticoagulation! Monitor UFH with chromogenic anti-Xa (not aPTT); prefer warfarin over DOACs in triple-positive APS.'
+        tx: 'Never withhold needed anticoagulation. Monitor UFH with chromogenic anti-Xa (not aPTT); prefer warfarin over DOACs in triple-positive APS.'
       };
     }
     return {
@@ -1098,10 +900,10 @@ function computeDecoderDiagnosis(d) {
     return {
       title: 'Combined Prolonged PT/INR + Prolonged aPTT (Common Pathway or Multi-Factor)',
       causes: [
-        'Acute Overt DIC (both Factor V & Factor VIII LOW; crashing Fibrinogen <100; schistocytes; thrombocytopenia)',
-        'Decompensated Cirrhosis (Factor V LOW, Factor VIII NORMAL/HIGH; rebalanced hemostasis)',
-        'Supratherapeutic Warfarin / Superwarfarin (brodifacoum) / Severe Vitamin K deficiency (Factor V NORMAL; II, VII, IX, X LOW)',
-        'Direct Xa / Thrombin Inhibitors, Fibrinogen (<100 mg/dL) deficiency, or AL Amyloidosis (Factor X adsorption!)'
+        'Acute Overt DIC (both Factor V & Factor VIII low; crashing Fibrinogen <100; schistocytes; thrombocytopenia)',
+        'Decompensated Cirrhosis (Factor V low, Factor VIII normal/high; rebalanced hemostasis)',
+        'Supratherapeutic Warfarin / Superwarfarin (brodifacoum) / Severe Vitamin K deficiency (Factor V normal; II, VII, IX, X low)',
+        'Direct Xa / Thrombin Inhibitors, Fibrinogen (<100 mg/dL) deficiency, or AL Amyloidosis (Factor X adsorption)'
       ],
       workup: 'CBC + Smear, Fibrinogen, D-dimer, Thrombin Time, LFTs, 1:1 mixing study, and Factor V + Factor VIII + Factor X levels.',
       tx: 'Match etiology: Bleeding DIC → Cryo + Plt + FFP + source control; Warfarin → 4F-PCC + IV Vit K; Cirrhosis → avoid routine FFP, use Cryo if Fib <100–120.'
@@ -1114,30 +916,30 @@ function computeDecoderDiagnosis(d) {
     causes: [
       'von Willebrand Disease (Type 1 or Type 2 where FVIII stays >30–40%)',
       'Qualitative Platelet Dysfunction (Uremia/ESRD, aspirin/P2Y12 inhibitors, cardiopulmonary bypass)',
-      'Factor XIII Deficiency (delayed post-op / ICH / umbilical stump bleeding — clot forms on time then lyses!)',
+      'Factor XIII Deficiency (delayed post-op / ICH / umbilical stump bleeding — clot forms on time then lyses)',
       'Hyperfibrinolysis (α2-antiplasmin deficiency) or vascular/collagen disorder (scurvy, Ehlers-Danlos, amyloid purpura)'
     ],
-    workup: 'vWF:Ag, vWF:RCo (or GPIbM), Factor VIII; BUN/Cr & medication review; Quantitative Factor XIII activity assay!',
+    workup: 'vWF:Ag, vWF:RCo (or GPIbM), Factor VIII; BUN/Cr & medication review; Quantitative Factor XIII activity assay.',
     tx: 'Uremia: DDAVP 0.3 mcg/kg + Dialysis. Type 1 vWD: DDAVP + TXA (Humate-P for 2B/3/major OR). Factor XIII: FXIII concentrate or Cryoprecipitate.'
   };
 }
 
-function renderLabView() {
-  const header = `
+function renderLabView(opts = {}) {
+  const labMode = opts.mode || (ui.labMode === 'quiz' ? 'decoder' : ui.labMode);
+  const header = opts.header || `
     <div class="section-header">
       <div>
-        <h2 class="section-title">Bedside Coag Decoder &amp; Acute Reversal</h2>
-        <p class="section-subtitle">Quiz yourself on random hospital lab panels, simulate mixing studies, or look up reversal dosing</p>
+        <h2 class="section-title">Reference</h2>
+        <p class="section-subtitle">Decode a coagulation panel, or look up disorders and reversal agents.</p>
       </div>
       <div class="segmented">
-        <button type="button" class="seg-btn ${ui.labMode === 'quiz' ? 'active' : ''}" data-action="set-lab-mode" data-mode="quiz">Random Lab Quizzer</button>
-        <button type="button" class="seg-btn ${ui.labMode === 'decoder' ? 'active' : ''}" data-action="set-lab-mode" data-mode="decoder">Interactive Lab Decoder</button>
-        <button type="button" class="seg-btn ${ui.labMode === 'matrix' ? 'active' : ''}" data-action="set-lab-mode" data-mode="matrix">Disorder &amp; Rx Matrix</button>
+        <button type="button" class="seg-btn ${labMode === 'decoder' ? 'active' : ''}" data-action="set-lab-mode" data-mode="decoder">Lab decoder</button>
+        <button type="button" class="seg-btn ${labMode === 'matrix' ? 'active' : ''}" data-action="set-lab-mode" data-mode="matrix">Disorders &amp; reversal</button>
       </div>
     </div>
   `;
 
-  if (ui.labMode === 'quiz') {
+  if (labMode === 'quiz') {
     const ch = RANDOM_LAB_CHALLENGES[ui.labQuizIdx % RANDOM_LAB_CHALLENGES.length];
     const answered = ui.labQuizChosen !== null;
     const isRight = ui.labQuizChosen === ch.correct;
@@ -1153,7 +955,7 @@ function renderLabView() {
         </div>
 
         <div style="font-weight:700; font-size:0.98rem; margin-bottom:0.75rem;">
-          📟 Bedside One-Liner: ${escapeHtml(ch.clue)}
+          ${escapeHtml(ch.clue)}
         </div>
 
         <table class="ehr-labs" style="margin-bottom:1rem;">
@@ -1171,7 +973,7 @@ function renderLabView() {
           </tbody>
         </table>
 
-        <div style="font-weight:600; font-size:0.9rem;">Select the most accurate diagnosis AND immediate management:</div>
+        <div style="font-weight:600; font-size:0.9rem;">Choose the diagnosis and next step:</div>
         <div class="choice-list">
           ${ch.options
             .map((opt, oIdx) => {
@@ -1195,10 +997,10 @@ function renderLabView() {
           answered
             ? `
             <div class="callout ${isRight ? 'callout-success' : 'callout-danger'}" style="margin-top:0.85rem;">
-              <strong>${isRight ? '✓ Spot On:' : '✗ Added to Difficult Concepts Queue:'}</strong> ${escapeHtml(ch.why)}
+              <strong>${isRight ? 'Correct.' : 'Not quite. Added to your review queue.'}</strong> ${escapeHtml(ch.why)}
             </div>
             <div style="margin-top:0.85rem; display:flex; justify-content:flex-end;">
-              <button type="button" class="btn btn-accent" data-action="next-lab-quiz">Next Random Lab Panel &rarr;</button>
+              <button type="button" class="btn btn-accent" data-action="next-lab-quiz">Next panel &rarr;</button>
             </div>
           `
             : ''
@@ -1207,7 +1009,7 @@ function renderLabView() {
     `;
   }
 
-  if (ui.labMode === 'decoder') {
+  if (labMode === 'decoder') {
     const d = ui.decoder;
     const result = computeDecoderDiagnosis(d);
     const showMix = d.pt === 'normal' && d.aptt === 'high';
@@ -1242,11 +1044,11 @@ function renderLabView() {
                 <div style="display:flex; flex-direction:column; gap:0.35rem;">
                   <button type="button" class="btn btn-sm ${d.mix === 'corrects' ? 'btn-accent' : ''}" style="justify-content:flex-start;"
                     data-action="set-decoder" data-key="mix" data-val="corrects">
-                    ✓ Corrects at BOTH 0h and 2h (37&deg;C)
+                    ✓ Corrects at both 0h and 2h (37&deg;C)
                   </button>
                   <button type="button" class="btn btn-sm ${d.mix === 'prolongs_2h' ? 'btn-accent' : ''}" style="justify-content:flex-start;"
                     data-action="set-decoder" data-key="mix" data-val="prolongs_2h">
-                    ⚠ Corrects/Near-Normal at 0h &rarr; Re-Prolongs at 2h (37&deg;C)!
+                    Corrects/Near-Normal at 0h &rarr; Re-Prolongs at 2h (37&deg;C)
                   </button>
                   <button type="button" class="btn btn-sm ${d.mix === 'fails_0h' ? 'btn-accent' : ''}" style="justify-content:flex-start;"
                     data-action="set-decoder" data-key="mix" data-val="fails_0h">
@@ -1315,7 +1117,7 @@ function renderLabView() {
       <input type="search" id="matrix-search-input" class="search-input" style="max-width:420px;"
         placeholder="Search factor, disorder, reversal agent, HIT, Type 2B..." value="${escapeHtml(ui.matrixSearch)}" />
       <button type="button" class="btn btn-sm ${ui.matrixMaskTx ? 'btn-accent' : ''}" data-action="toggle-matrix-mask">
-        ${ui.matrixMaskTx ? '👁 Self-Test Mask ON (Click Cells to Reveal)' : '🙈 Mask Treatments for Self-Testing'}
+        ${ui.matrixMaskTx ? 'Self-Test Mask ON (Click Cells to Reveal)' : 'Mask Treatments for Self-Testing'}
       </button>
     </div>
 
@@ -1405,7 +1207,7 @@ function openSettingsModal() {
       </div>
 
       <div class="callout" style="margin-bottom:1rem; font-size:0.85rem;">
-        <strong>📱 Install as a Standalone Hospital App (Works 100% Offline in Basements/Elevators):</strong>
+        <strong>Install as an app (works offline):</strong>
         <ul style="margin:0.4rem 0 0; padding-left:1.2rem;">
           <li><strong>iPhone / iPad (Safari):</strong> Tap <strong>Share</strong> &rarr; <strong>Add to Home Screen</strong>.</li>
           <li><strong>Android / Desktop Chrome or Edge:</strong> Click the <strong>Install App</strong> icon in the address bar (or header button when available).</li>
@@ -1438,14 +1240,15 @@ function render() {
   const main = document.getElementById('app-main');
   if (!main) return;
 
-  if (ui.tab === 'backbone') main.innerHTML = renderBackboneView(ui.backbone, state.data.weakConcepts);
+  const path = LEARN_PAGES.includes(ui.tab) ? renderLearnPath() : '';
+  if (ui.tab === 'backbone') main.innerHTML = path + renderBackboneView(ui.backbone, state.data.weakConcepts);
   else if (ui.tab === 'hemostasis') {
     // Keep the tutor iframe mounted across re-renders so it doesn't reload
-    if (!document.getElementById('hemo-frame')) main.innerHTML = renderHemostasisView();
+    if (!document.getElementById('hemo-frame')) main.innerHTML = path + renderHemostasisView();
+    else document.getElementById('learn-path').outerHTML = path;
   }
-  else if (ui.tab === 'course') main.innerHTML = renderCourseView();
+  else if (ui.tab === 'course') main.innerHTML = path + renderCourseView();
   else if (ui.tab === 'heparin') main.innerHTML = renderHeparinView(ui.heparin, state.data.heparinLessons);
-  else if (ui.tab === 'cascade') main.innerHTML = renderCascadeView();
   else if (ui.tab === 'cases') main.innerHTML = renderCasesView();
   else if (ui.tab === 'recall') main.innerHTML = renderRecallView();
   else if (ui.tab === 'lab') main.innerHTML = renderLabView();
@@ -1660,8 +1463,9 @@ document.addEventListener('click', (e) => {
       }
       break;
     case 'go-cascade-quiz':
+      ui.recallMode = 'sprint';
       startCascadeQuiz();
-      setTab('cascade', { cascadeMode: 'quiz' });
+      setTab('recall', { recallMode: 'sprint' });
       break;
     case 'go-cases':
       setTab('cases');
@@ -1717,7 +1521,7 @@ document.addEventListener('click', (e) => {
       break;
     case 'bookmark-concept': {
       const added = state.toggleConceptBookmark(actionEl.dataset.concept);
-      showToast(added ? 'Concept added to Difficult Queue!' : 'Removed from Difficult Queue');
+      showToast(added ? 'Concept added to Difficult Queue.' : 'Removed from Difficult Queue');
       render();
       break;
     }
@@ -1738,7 +1542,7 @@ document.addEventListener('click', (e) => {
         ui.cascadeQuizIndex += 1;
         ui.cascadeQuizFeedback = {
           ok: true,
-          msg: `✓ Correct! Factor ${target.roman} (${target.name}) — ${target.mnemonic}`
+          msg: `✓ Correct. Factor ${target.roman} (${target.name}) — ${target.mnemonic}`
         };
         if (ui.cascadeQuizIndex >= ui.cascadeQuizQueue.length) {
           state.recordCascadeQuizScore(ui.cascadeQuizScore);
@@ -1747,7 +1551,7 @@ document.addEventListener('click', (e) => {
         state.flagDifficultConcept(target.conceptTag, 2);
         ui.cascadeQuizFeedback = {
           ok: false,
-          msg: `✗ Not Factor ${chosenRoman}. Think about ${target.slotHint} (${target.halfLifeLabel}) — try again! (Queued for review)`
+          msg: `✗ Not Factor ${chosenRoman}. Think about ${target.slotHint} (${target.halfLifeLabel}) — try again. (Queued for review)`
         };
       }
       render();
@@ -1804,6 +1608,25 @@ document.addEventListener('click', (e) => {
       break;
 
     // Lab & Reversal Actions
+    case 'set-recall-mode':
+      ui.recallMode = actionEl.dataset.mode;
+      if (ui.recallMode === 'sprint' && ui.cascadeQuizQueue.length === 0) startCascadeQuiz();
+      render();
+      break;
+    case 'go-learn':
+      setTab(actionEl.dataset.sub);
+      break;
+    case 'go-hemo-step':
+      try {
+        const st = JSON.parse(localStorage.getItem('hemo-v1') || '{}');
+        st.step = Number(actionEl.dataset.step) || 0;
+        localStorage.setItem('hemo-v1', JSON.stringify(st));
+      } catch (e) {
+        /* storage unavailable: just open the page */
+      }
+      document.getElementById('hemo-frame')?.remove();
+      setTab('hemostasis');
+      break;
     case 'set-lab-mode':
       ui.labMode = actionEl.dataset.mode;
       render();
@@ -1879,7 +1702,7 @@ document.addEventListener('change', (e) => {
         state.importJSON(String(reader.result));
         buildRecallQueue();
         document.getElementById('modal-root').hidden = true;
-        showToast('Progress restored successfully!');
+        showToast('Progress restored successfully.');
         render();
       } catch {
         showToast('Invalid backup JSON file');
@@ -1905,7 +1728,7 @@ document.addEventListener('keydown', (e) => {
 });
 
 // Header Controls & PWA Lifecycle
-document.getElementById('brand-home')?.addEventListener('click', () => setTab('backbone'));
+document.getElementById('brand-home')?.addEventListener('click', () => setTab('learn'));
 document.getElementById('weak-spot-pill')?.addEventListener('click', () => {
   const hasWeak = state.getWeakConceptEntries().length > 0;
   setTab('recall', { recallFilter: hasWeak ? 'weak' : 'due' });
@@ -1947,11 +1770,20 @@ if ('serviceWorker' in navigator) {
   });
 }
 
+// The Hemostasis tutor (iframe) saves its step to localStorage; keep the Learn path current
+window.addEventListener('storage', (e) => {
+  if (e.key === 'hemo-v1' && ui.tab === 'hemostasis' && document.getElementById('learn-path')) {
+    document.getElementById('learn-path').outerHTML = renderLearnPath();
+  }
+});
+
 // Boot
 applyTheme(state.data.theme);
 const initialHash = location.hash.replace('#', '');
-if (['backbone', 'hemostasis', 'course', 'heparin', 'cascade', 'cases', 'recall', 'lab'].includes(initialHash)) {
-  ui.tab = initialHash;
+if (initialHash) {
+  ui.tab = resolveTab(initialHash);
+  if (LEARN_PAGES.includes(ui.tab)) ui.learnLast = ui.tab;
 }
+if (location.hash !== `#${ui.tab}`) history.replaceState(null, '', `#${ui.tab}`);
 buildRecallQueue();
 render();

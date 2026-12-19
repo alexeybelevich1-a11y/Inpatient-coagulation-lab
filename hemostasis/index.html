@@ -11,57 +11,58 @@
 (function(){try{if(window.frameElement){document.documentElement.classList.add('embedded');var t=parent.document.documentElement.getAttribute('data-theme');if(t)document.documentElement.setAttribute('data-theme',t)}}catch(e){}})();
 </script>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120a0c);--ink:light-dark(#1d1215,#f5e9ea);--mute:light-dark(#6b5a5e,#b9a6aa);--red:light-dark(#a3142d,#e0485f);--redf:light-dark(#8f1027,#3a0d16);--straw:light-dark(#f2c14e,#e8b93f);--blue:light-dark(#1f63a8,#78b0ec);--line:light-dark(#ecdfe1,#33232a);--soft:light-dark(#fbf3f4,#1c1114);--card:light-dark(#ffffff,#180e11);--ok:light-dark(#1d7a46,#5fd08f);--head:Manrope,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;--body:"Source Sans 3",-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif}
+:root{color-scheme:light dark;--bg:light-dark(#f1f5f9,#0b1220);--ink:light-dark(#0f172a,#f1f5f9);--mute:light-dark(#475569,#94a3b8);--accent:light-dark(#0284c7,#38bdf8);--accent-ink:light-dark(#ffffff,#061322);--red:light-dark(#dc2626,#f87171);--straw:light-dark(#d9a21b,#e8b93f);--blue:light-dark(#0284c7,#38bdf8);--line:light-dark(#cbd5e1,#243556);--soft:light-dark(#f8fafc,#15213a);--card:light-dark(#ffffff,#111a2e);--ok:light-dark(#059669,#34d399);--head:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;--body:var(--head)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 var(--body);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 var(--body);overflow-x:clip}
 h1,h2,h3{font-family:var(--head);line-height:1.08;margin:0 0 .4em}
-h2{font-size:clamp(28px,4vw,40px);font-weight:800}h3{font-size:19px;font-weight:800}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:750;letter-spacing:-.01em}h3{font-size:17px;font-weight:700}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
-section{padding:56px 0}
+section{padding:36px 0;border-top:1px solid var(--line)}
 .lede{color:var(--mute);max-width:68ch;margin:0 0 24px}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
 .embedded body{overflow:hidden}
-.backlink{display:inline-block;color:#f6d9dd;text-decoration:none;font-weight:600;font-size:15px;margin-bottom:10px}
-.backlink:hover{color:#fff}
-.embedded .backlink{display:none}
+.backlink,.fulllink{display:inline-block;color:var(--accent);text-decoration:none;font-weight:600;font-size:14px}
+.fulllink{display:none;float:right}
+.embedded .backlink{display:none}.embedded .fulllink{display:inline-block}
+.embedded .wrap{padding:0 4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
 <style>
-.hero{background:var(--redf);color:#fff;padding:28px 0 36px}
-.hero h1{font-size:clamp(34px,5vw,50px);font-weight:800;color:#fff}
-.hero p{color:#f6d9dd;margin:0 0 18px;max-width:70ch}
+.hero{padding:22px 0 30px}
+.hero h1{font-size:clamp(24px,3vw,30px);font-weight:750;letter-spacing:-.01em;margin-top:6px}
+.hero p{color:var(--mute);margin:0 0 16px;max-width:70ch}
 .nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px}
-.nav a{flex:none;color:#fff;text-decoration:none;border:1px solid #ffffff55;border-radius:99px;padding:6px 14px;font-weight:600;font-size:15px}
-.nav a:hover{background:#ffffff22}
-.stage{background:var(--card);color:var(--ink);border-radius:18px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0;overflow:hidden}
+.nav a{flex:none;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-weight:600;font-size:13.5px}
+.nav a:hover{color:var(--ink);border-color:var(--mute)}
+.stage{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0;overflow:hidden}
 @media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
 .viz{background:var(--soft);padding:12px;display:flex;flex-direction:column;gap:10px}
 #vessel{width:100%;height:auto;display:block;border-radius:12px}
 .panel{padding:22px 24px 20px;display:flex;flex-direction:column;gap:12px}
 .phase{font-weight:700;font-size:14px;color:var(--mute)}
 .phase b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
-.panel h3{font-size:26px;margin:0}
+.panel h3{font-size:20px;margin:0}
 .panel ul{margin:0;padding-left:20px}.panel li{margin:4px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{font-size:14px;padding:3px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
-.box{border-left:4px solid var(--red);background:var(--soft);padding:10px 14px;border-radius:0 10px 10px 0;font-size:16px}
+.box{border-left:3px solid var(--straw);background:var(--soft);padding:10px 14px;border-radius:0 10px 10px 0;font-size:16px}
 .box.blue{border-color:var(--blue)}
 .box b{display:block;font-size:14px;color:var(--mute);margin-bottom:2px}
 .ask{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:16px}
-.ask button{margin-top:8px;border:0;background:var(--blue);color:#fff;border-radius:8px;padding:8px 14px;min-height:40px;font-weight:600}
+.ask button{margin-top:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;min-height:40px;font-weight:600}
 .ask .ans{margin-top:8px;display:none}.ask.open .ans{display:block}.ask.open button{display:none}
 .steps{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px}
 .steps button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-size:14px;min-height:44px;text-align:left;line-height:1.2}
 .steps button span{display:block;font-weight:700;font-size:12px;color:var(--mute)}
-.steps button[aria-current=true]{border-color:var(--red);box-shadow:inset 0 -3px 0 var(--red)}
+.steps button[aria-current=true]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
 .ctrl{display:flex;gap:10px;align-items:center}
-.ctrl button{border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:700;background:var(--red);color:#fff}
+.ctrl button{border:0;border-radius:8px;padding:9px 16px;min-height:42px;font-weight:700;background:var(--accent);color:var(--accent-ink)}
 .ctrl button.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
 .ctrl button:disabled{opacity:.4;cursor:default}
 .ctrl small{color:var(--mute);margin-left:auto}
@@ -90,12 +91,12 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
 </style>
 <header class="hero" id="top">
  <div class="wrap">
-  <a class="backlink" href="../index.html#hemostasis">&larr; Back to HemeWard</a>
+  <a class="backlink" href="../index.html#hemostasis">&larr; Back to HemeWard</a><a class="fulllink" href="./index.html" target="_blank" rel="noopener">Open full screen &#8599;</a>
   <nav class="nav scroll" aria-label="Sections">
-   <a href="#top">Step through</a><a href="#fail">Two ways to fail</a><a href="#cascade">Cascade and labs</a><a href="#decoder">Lab decoder</a><a href="#drugs">Drug map</a><a href="#cases">Cases</a><a href="#pearls">Pearls</a>
+   <a href="#top">Step through</a><a href="#fail">Two ways to fail</a><a href="#drugs">Drug map</a><a href="#pearls">Pearls</a>
   </nav>
   <h1>Hemostasis, step by step</h1>
-  <p>Follow one small vessel from injury to a sealed, contained clot and back again. Each step ends with the bedside problem it explains.</p>
+  <p>Follow one small vessel from injury to a sealed, contained clot and back again. Each step ends with the bedside problem it explains. Use ← → to move between steps.</p>
   <div class="stage" id="stepper" tabindex="0" aria-label="Hemostasis stepper, use left and right arrow keys">
    <div class="viz">
     <svg id="vessel" viewBox="0 0 800 380" role="img" aria-label="Diagram of a blood vessel at the current step"></svg>
@@ -110,11 +111,11 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
 @media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
 .fcard{border-radius:16px;padding:22px;border:1px solid var(--line)}
-.fcard.p{background:light-dark(#fff7e0,#2a2110)}.fcard.s{background:light-dark(#fdecef,#2a1016)}
+.fcard{background:var(--card)}.fcard.p{border-top:3px solid var(--straw)}.fcard.s{border-top:3px solid var(--red)}
 .fcard dl{margin:0;display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px 12px;font-size:16px}
 .fcard dt{font-weight:700;color:var(--mute)}.fcard dd{margin:0}
 .timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:22px}
-.timeline div{padding:12px;border-radius:10px;font-size:15px;color:#fff}
+.timeline div{padding:12px;border-radius:10px;font-size:14px;background:var(--card);border:1px solid var(--line);border-top-width:3px}
 .timeline b{display:block;font-family:var(--head);font-size:16px}
 @media(max-width:700px){.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
@@ -137,90 +138,21 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
    </dl></div>
   </div>
   <div class="timeline" aria-label="Timeline of hemostasis">
-   <div style="background:#8b6a14"><b>Seconds</b>Vasoconstriction, platelet adhesion</div>
-   <div style="background:#a77a10"><b>1–3 minutes</b>Platelet activation and aggregation</div>
-   <div style="background:var(--red)"><b>3–10 minutes</b>Thrombin burst, fibrin mesh</div>
-   <div style="background:var(--blue)"><b>Hours to days</b>Containment, then fibrinolysis and repair</div>
+   <div style="border-top-color:var(--straw)"><b>Seconds</b>Vasoconstriction, platelet adhesion</div>
+   <div style="border-top-color:var(--straw)"><b>1–3 minutes</b>Platelet activation and aggregation</div>
+   <div style="border-top-color:var(--red)"><b>3–10 minutes</b>Thrombin burst, fibrin mesh</div>
+   <div style="border-top-color:var(--accent)"><b>Hours to days</b>Containment, then fibrinolysis and repair</div>
   </div>
  </div>
 </section>
 
 <style>
-#cascade{background:var(--soft)}
-.cgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px;align-items:start}
-@media(max-width:900px){.cgrid{grid-template-columns:minmax(0,1fr)}}
-.lenses{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
-.lenses button{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:40px;font-size:15px;font-weight:600}
-.lenses button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
-.lenses span{width:100%;font-size:14px;font-weight:700;color:var(--mute);margin-top:4px}
-#casc{width:100%;height:auto;background:var(--card);border-radius:16px;border:1px solid var(--line)}
-.node rect{fill:var(--card);stroke:light-dark(#c9b4b8,#5a434a);stroke-width:1.5;transition:fill .3s}
-.node text{font:700 14px var(--body);fill:var(--ink);text-anchor:middle;dominant-baseline:middle;pointer-events:none}
-.node{cursor:pointer}.node:focus{outline:none}.node:focus-visible rect,.node.sel rect{stroke:var(--blue);stroke-width:3}
-.node.hit rect{fill:var(--red);stroke:var(--red)}.node.hit text{fill:#fff}
-.node.up rect{fill:var(--straw);stroke:#b8891c}.node.up text{fill:#1d1215}
-.node.dim{opacity:.45}
-.edge{stroke:light-dark(#8d7a7e,#8a7479);stroke-width:1.6;fill:none}
-.fb{stroke:#e4572e;stroke-dasharray:5 4;stroke-width:1.5;fill:none}
-.inh{stroke:var(--blue);stroke-width:1.6;fill:none;stroke-dasharray:2 3}
-.zone{fill:none;stroke:light-dark(#d9c7ca,#3d2b31);stroke-dasharray:6 5}
-.zl{font:700 13px var(--body);fill:var(--mute)}
-.side{display:flex;flex-direction:column;gap:14px}
-.info{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
-.info h3{margin-bottom:6px}.info p{margin:6px 0;font-size:16px}
-.kv{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;font-size:15px;margin:8px 0}
-.kv b{color:var(--mute)}
-</style>
-<section id="cascade">
- <div class="wrap">
-  <h2>The cascade is a lab map, not how you clot</h2>
-  <p class="lede">The intrinsic/extrinsic diagram describes what happens in a test tube, which makes it the right map for reading PT and aPTT. In the body the steps above run together on cell surfaces, and factor XII plays no part. Pick a lens to see which factors a test measures or a drug hits, then tap any factor.</p>
-  <div class="cgrid">
-   <div>
-    <div class="lenses" id="lenses"></div>
-    <svg id="casc" viewBox="0 0 720 470" aria-label="Coagulation cascade diagram"></svg>
-   </div>
-   <div class="side">
-    <div class="info" id="lensinfo"></div>
-    <div class="info" id="nodeinfo"></div>
-   </div>
-  </div>
- </div>
-</section>
-
-<style>
-.seg{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:20px}
-.seg fieldset{border:0;padding:0;margin:0}
-.seg legend{font-weight:700;font-size:15px;margin-bottom:6px}
-.seg .opts{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.seg button{border:0;background:var(--card);padding:10px 16px;min-height:44px;font-weight:600}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.result{border-radius:16px;border:1px solid var(--line);padding:22px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
-@media(max-width:800px){.result{grid-template-columns:minmax(0,1fr)}}
-.result h3{font-size:22px}
-.ddx{list-style:none;margin:0;padding:0}
-.ddx li{padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
-.ddx li b{display:block}
-.next{background:var(--soft);border-radius:12px;padding:14px 16px;font-size:16px}
-.next ul{margin:6px 0 0;padding-left:20px}
-</style>
-<section id="decoder">
- <div class="wrap">
-  <h2>Lab decoder: what this pattern usually means on the wards</h2>
-  <p class="lede">Set the three screening results. Causes are ordered roughly by how often you will meet them as a hospitalist, not by textbook rarity.</p>
-  <div class="seg" id="seg"></div>
-  <div class="result" id="labres"></div>
- </div>
-</section>
-
-<style>
-#drugs{background:var(--soft)}
-table{border-collapse:collapse;width:100%;background:var(--card);border-radius:14px;overflow:hidden;font-size:15px}
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:700;color:var(--mute);background:var(--card)}
 td:first-child{font-weight:700}
 .tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap}
-.tag.p{background:light-dark(#fff0c2,#3a2e10)}.tag.s{background:light-dark(#fbd9df,#3a1019)}.tag.c{background:light-dark(#d9e8f7,#10243a)}
+.tag{background:var(--soft);border:1px solid var(--line);color:var(--mute)}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:700}.stack td:empty{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -233,50 +165,23 @@ td:first-child{font-weight:700}
 </section>
 
 <style>
-.case{border:1px solid var(--line);border-radius:18px;padding:24px;max-width:900px}
-.chead{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-weight:700;font-size:15px;margin-bottom:10px}
-.bar{height:6px;background:var(--line);border-radius:6px;margin-bottom:18px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}
-.vig{font-size:18px;margin:0 0 12px}
-.qq{font-weight:700;font-size:18px;margin:0 0 14px}
-.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 16px;margin:8px 0;min-height:48px;font-size:16px}
-.opt:hover:not(:disabled){border-color:var(--ink)}
-.opt.right{border-color:var(--ok);background:light-dark(#e6f5ec,#0f2a1a)}
-.opt.wrong{border-color:var(--red);background:light-dark(#fdecef,#2a1016)}
-.opt:disabled{cursor:default}
-.opt small{display:block;margin-top:6px;color:var(--ink);font-size:15px}
-.fbk{margin-top:14px}
-.cnav{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.cnav button{border:0;border-radius:10px;padding:10px 18px;min-height:44px;font-weight:700;background:var(--red);color:#fff}
-.cnav button.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
-</style>
-<section id="cases">
- <div class="wrap">
-  <h2>Bedside cases, one at a time</h2>
-  <p class="lede">Eight problems you will see on a hospitalist service. Each answer links back to the step of physiology that explains it.</p>
-  <div class="case" id="case"></div>
- </div>
-</section>
-
-<style>
-#pearls{background:var(--redf);color:#fff}
-#pearls h2{color:#fff}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
-.pearl{background:#ffffff14;border:1px solid #ffffff2e;border-radius:14px;padding:16px 18px;font-size:16px}
-.pearl b{display:block;font-family:var(--head);font-size:17px;margin-bottom:4px;color:var(--straw)}
-.foot{margin-top:28px;font-size:14px;color:#f1c9cf;max-width:80ch}
+.pearl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14.5px}
+.pearl b{display:block;font-size:15px;margin-bottom:4px}
+.foot{margin-top:24px;font-size:13px;color:var(--mute);max-width:80ch}
 </style>
 <section id="pearls">
  <div class="wrap">
   <h2>Pearls worth keeping</h2>
   <div class="pgrid" id="pgrid"></div>
-  <p class="foot">For learning. Doses and thresholds summarize common guidance (CHEST, ASH, AGA/AASLD, ACC, BSH); check your hospital's reversal and transfusion protocols before acting. Your progress is kept in this browser.</p>
+  <p class="foot">For learning. Doses and thresholds summarize common guidance (CHEST, ASH, AGA/AASLD, ACC, BSH); check your hospital's reversal and transfusion protocols before acting. Cases for this material are in the Cases tab; the cascade with test and drug lenses is in Backbone.</p>
  </div>
 </section>
 
 <script>
 {
 const $=id=>document.getElementById(id);
-let state={step:0,lens:'none',node:'X',pt:0,aptt:1,plt:0,ci:0,ans:{}};
+let state={step:0};
 try{Object.assign(state,JSON.parse(localStorage.getItem('hemo-v1')||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem('hemo-v1',JSON.stringify(state))}catch(e){}};
 
@@ -443,86 +348,9 @@ function renderStep(){
  <div class="box"><b>At the bedside</b>${s.bed}</div>
  <div class="box blue"><b>Drugs and diseases that hit this step</b>${s.hit}</div>
  <div class="ask"><strong>Ask yourself:</strong> ${s.q}<button type="button">Show answer</button><div class="ans">${s.a}</div></div>
- <div class="ctrl"><button class="sec" id="prev" ${k?'':'disabled'}>Back</button><button id="next" ${k<STEPS.length-1?'':'disabled'}>Next step</button><small>← → keys work too</small></div>`;
+ <div class="ctrl"><button class="sec" id="prev" ${k?'':'disabled'}>Back</button><button id="next" ${k<STEPS.length-1?'':'disabled'}>Next step</button></div>`;
  $('panel').querySelector('.ask button').onclick=e=>e.target.parentElement.classList.add('open');
  $('prev').onclick=()=>go(k-1);$('next').onclick=()=>go(k+1);
-}
-
-/* ---------- cascade ---------- */
-const NODES={
- XII:{x:110,y:40,w:92,l:'XII',name:'Factor XII (Hageman)',vk:'No',hl:'50–70 h',lab:'aPTT',p:'Starts the contact pathway in the tube (glass, kaolin, silica). It has no role in hemostasis in the body.',c:'Deficiency gives a strikingly long aPTT with no bleeding at all. Do not delay procedures for it.'},
- XI:{x:110,y:110,w:92,l:'XI',name:'Factor XI',vk:'No',hl:'~52 h',lab:'aPTT',p:'Activated by thrombin in the body (amplification loop) and makes more IXa.',c:'Hemophilia C, more common in Ashkenazi Jewish ancestry. Bleeding after surgery in high-fibrinolysis sites; bleeding risk does not track factor level well.'},
- IX:{x:110,y:180,w:92,l:'IX',name:'Factor IX',vk:'Yes',hl:'~24 h',lab:'aPTT',p:'With VIIIa forms tenase on the platelet surface, the engine of propagation.',c:'Hemophilia B. Falls with warfarin, but slower than VII.'},
- VIII:{x:220,y:180,w:92,l:'VIIIa',name:'Factor VIII',vk:'No',hl:'8–12 h',lab:'aPTT',p:'Cofactor for IXa. Carried and protected by vWF. Made by liver sinusoidal endothelium, not hepatocytes.',c:'Hemophilia A; acquired VIII inhibitor (older adults, postpartum, large bruises, long aPTT that does not correct). It is an acute-phase reactant: high in inflammation and normal-to-high in cirrhosis but low in DIC.'},
- TF:{x:540,y:180,w:110,l:'TF · VIIa',name:'Tissue factor + factor VII',vk:'VII: yes',hl:'VII: 4–6 h',lab:'PT/INR',p:'The real trigger in the body. TF–VIIa activates X and IX.',c:'Shortest half-life of any factor, so INR is the first test to rise with warfarin, vitamin K deficiency or early liver failure. Isolated VII deficiency gives an isolated long PT.'},
- X:{x:300,y:262,w:92,l:'X',name:'Factor X',vk:'Yes',hl:'~40 h',lab:'PT and aPTT',p:'Where the pathways meet. Xa with Va forms prothrombinase.',c:'Target of apixaban, rivaroxaban, edoxaban, fondaparinux and (via AT) heparins. Acquired X deficiency occurs in AL amyloidosis (X binds amyloid fibrils).'},
- V:{x:410,y:262,w:92,l:'Va',name:'Factor V',vk:'No',hl:'12–36 h',lab:'PT and aPTT',p:'Cofactor for Xa in prothrombinase; also released from platelet α-granules.',c:'Not vitamin K dependent: low in liver disease but normal in vitamin K deficiency, a useful way to tell them apart. Factor V Leiden resists inactivation by APC.'},
- II:{x:300,y:332,w:130,l:'II → thrombin',name:'Prothrombin (factor II) and thrombin',vk:'Yes',hl:'60–72 h',lab:'PT and aPTT',p:'Thrombin is the central enzyme: makes fibrin, activates platelets, V, VIII, XI and XIII, and on thrombomodulin activates protein C.',c:'Long half-life is why warfarin takes days to be fully antithrombotic and why overlap is required. Target of dabigatran, argatroban, bivalirudin and (via AT) unfractionated heparin. Prothrombin G20210A raises levels and VTE risk.'},
- FIB:{x:300,y:410,w:170,l:'Fibrinogen → fibrin',name:'Fibrinogen (factor I)',vk:'No',hl:'3–5 days',lab:'PT and aPTT (when very low), TT, Clauss fibrinogen',p:'Bridges platelets via GPIIb/IIIa and becomes the fibrin mesh.',c:'Acute-phase reactant, so a "normal" level can be low for a septic patient. Low in DIC, massive transfusion, hyperfibrinolysis and after thrombolysis. Replace with cryoprecipitate or fibrinogen concentrate.'},
- XIII:{x:520,y:410,w:92,l:'XIIIa',name:'Factor XIII',vk:'No',hl:'9–12 days',lab:'None of the screens',p:'Cross-links fibrin so the clot holds and resists plasmin.',c:'Deficiency gives delayed bleeding and poor wound healing with normal PT, aPTT and platelets. Ask for a specific assay.'},
- AT:{x:630,y:300,w:120,l:'Antithrombin',name:'Antithrombin',vk:'No',hl:'~2.5 days',lab:'AT activity',p:'Inactivates thrombin, Xa, IXa, XIa. Heparin speeds it about 1000-fold.',c:'Low levels cause heparin resistance: inherited, consumption (DIC, ECMO, big clots), urinary loss in nephrotic syndrome, liver disease.'},
- PC:{x:630,y:362,w:120,l:'Protein C / S',name:'Protein C and protein S',vk:'Yes',hl:'C: ~8 h',lab:'C and S activity',p:'Thrombin on thrombomodulin activates protein C; APC with protein S destroys Va and VIIIa.',c:'Protein C falls fast on warfarin: warfarin skin necrosis, venous limb gangrene in HIT. Protein S also falls in pregnancy and inflammation.'}
-};
-const EDGES=[['M110 57 V93'],['M110 127 V163'],['M110 197 C110 240 200 262 254 262'],['M540 197 C540 240 420 240 346 252'],['M300 279 V315'],['M300 349 V393'],['M474 410 H385']];
-const LENS={
- none:{n:'No lens',hit:[],up:[],t:'Classic map',d:'Tap a lens to see which factors a test measures or a drug blocks. Tap any factor for its half-life, lab footprint and clinical meaning.'},
- pt:{n:'PT/INR',g:'Tests',hit:['TF','X','V','II','FIB'],t:'PT/INR: extrinsic + common',d:'Tissue factor is added to citrated plasma with calcium. Sensitive to VII, X, V, II and fibrinogen. The INR was standardized for warfarin; it does not predict bleeding in liver disease and is unreliable for DOACs.'},
- aptt:{n:'aPTT',g:'Tests',hit:['XII','XI','IX','VIII','X','V','II','FIB'],t:'aPTT: intrinsic + common',d:'A contact activator plus phospholipid is added. Sensitive to XII, XI, IX, VIII, then X, V, II and fibrinogen. Prolonged by unfractionated heparin, lupus anticoagulant and direct thrombin inhibitors.'},
- warf:{n:'Warfarin',g:'Drugs',hit:['IX','TF','X','II','PC'],t:'Warfarin: vitamin K antagonist',d:'Blocks VKORC1, so the liver makes non-carboxylated II, VII, IX, X, protein C and protein S that cannot bind calcium and phospholipid. VII and protein C fall first; full effect needs II and X to fall (about 5 days).'},
- ufh:{n:'Heparin (UFH)',g:'Drugs',hit:['AT','II','X','IX','XI'],t:'Unfractionated heparin',d:'Binds antithrombin through a pentasaccharide; long chains also bridge AT to thrombin, so it inhibits IIa and Xa about equally. Monitor aPTT or anti-Xa. Fully reversed by protamine.'},
- lmwh:{n:'Enoxaparin',g:'Drugs',hit:['AT','X'],t:'Low-molecular-weight heparin',d:'Chains are mostly too short to bridge thrombin, so anti-Xa activity exceeds anti-IIa (about 2–4 : 1). Renally cleared; check anti-Xa in severe CKD, obesity, pregnancy. Protamine reverses only about 60%.'},
- fonda:{n:'Fondaparinux',g:'Drugs',hit:['AT','X'],t:'Fondaparinux',d:'The pentasaccharide alone: antithrombin-mediated Xa inhibition only. Does not bind PF4, so it is an option in HIT. Half-life 17–21 h, renal; no specific antidote.'},
- xa:{n:'Apixaban etc.',g:'Drugs',hit:['X'],t:'Direct Xa inhibitors',d:'Apixaban, rivaroxaban, edoxaban bind Xa directly, including Xa inside prothrombinase; no antithrombin needed. PT may be normal on apixaban. A drug-calibrated anti-Xa level tells you what is on board.'},
- dti:{n:'Thrombin inhibitors',g:'Drugs',hit:['II'],t:'Direct thrombin inhibitors',d:'Dabigatran (oral), argatroban and bivalirudin (IV) bind thrombin directly. aPTT prolongs; thrombin time is very sensitive (a normal TT excludes meaningful dabigatran). Argatroban falsely raises the INR during warfarin transition.'},
- liver:{n:'Cirrhosis',g:'States',hit:['XI','IX','TF','X','V','II','FIB','AT','PC'],up:['VIII'],t:'Cirrhosis: rebalanced hemostasis',d:'Procoagulants fall, but so do antithrombin and protein C, while VIII and vWF rise. Net hemostasis is roughly balanced but fragile, and these patients still get portal vein thrombosis and VTE. INR captures only the procoagulant side.'},
- dic:{n:'DIC',g:'States',hit:['FIB','V','VIII','II','X','AT','PC'],t:'Disseminated intravascular coagulation',d:'Systemic tissue factor (monocytes, endothelium, tumor, amniotic fluid) generates thrombin everywhere. Factors, fibrinogen, platelets and natural anticoagulants are consumed; secondary fibrinolysis raises D-dimer. Unlike cirrhosis, VIII is low.'}
-};
-function buildCascade(){
- let lens='',grp='';Object.entries(LENS).forEach(([k,v])=>{if(v.g&&v.g!==grp){grp=v.g;lens+=`<span>${grp}</span>`}lens+=`<button data-k="${k}">${v.n}</button>`});
- $('lenses').innerHTML=lens;
- $('lenses').addEventListener('click',e=>{const b=e.target.closest('button');if(b){state.lens=b.dataset.k;renderCascade();save()}});
- let s=`<defs><marker id="ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8d7a7e"/></marker><marker id="cr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e4572e"/></marker></defs>
- <rect class="zone" x="20" y="12" width="300" height="200" rx="14"/><text class="zl" x="34" y="208">Intrinsic (contact) · aPTT</text>
- <rect class="zone" x="452" y="140" width="176" height="80" rx="14"/><text class="zl" x="466" y="138">Extrinsic · PT</text>
- <rect class="zone" x="200" y="232" width="300" height="210" rx="14"/><text class="zl" x="214" y="460">Common pathway · PT and aPTT</text>
- ${EDGES.map(e=>`<path class="edge" marker-end="url(#ca)" d="${e[0]}"/>`).join('')}
- <path class="fb" marker-end="url(#cr)" d="M365 326 C420 310 430 300 420 281"/><path class="fb" marker-end="url(#cr)" d="M236 325 C210 300 220 230 220 199"/><path class="fb" marker-end="url(#cr)" d="M236 330 C40 320 40 150 64 114"/>
- <text class="zl" x="150" y="300" style="fill:#e4572e">thrombin feedback</text>
- <path class="inh" d="M570 300 C500 300 420 330 368 332"/><path class="inh" d="M570 296 C500 280 380 262 348 262"/><path class="inh" d="M570 362 C520 362 470 300 456 279"/><path class="inh" d="M570 366 C420 420 280 230 266 190"/>
- <text class="zl" x="560" y="270" style="fill:var(--blue)">natural brakes</text>`;
- s+=Object.entries(NODES).map(([k,n])=>`<g class="node" data-k="${k}" tabindex="0" role="button" aria-label="${n.name}"><rect x="${n.x-n.w/2}" y="${n.y-17}" width="${n.w}" height="34" rx="9"/><text x="${n.x}" y="${n.y+1}">${n.l}</text></g>`).join('');
- $('casc').innerHTML=s;
- const pick=e=>{const g=e.target.closest('.node');if(g){state.node=g.dataset.k;renderCascade();save()}};
- $('casc').addEventListener('click',pick);
- $('casc').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){pick(e);e.preventDefault()}});
-}
-function renderCascade(){
- const L=LENS[state.lens]||LENS.none,on=L.hit.length||(L.up||[]).length;
- document.querySelectorAll('#lenses button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===state.lens));
- document.querySelectorAll('#casc .node').forEach(g=>{const k=g.dataset.k,h=L.hit.includes(k),u=(L.up||[]).includes(k);g.classList.toggle('hit',h);g.classList.toggle('up',u);g.classList.toggle('dim',!!on&&!h&&!u);g.classList.toggle('sel',k===state.node)});
- const key=state.lens.match(/liver|dic/)?'<p><b style="color:var(--red)">Red</b> = reduced; <b style="color:#b8891c">gold</b> = increased.</p>':state.lens.match(/pt|aptt/)?'<p><b style="color:var(--red)">Red</b> = factors this test is sensitive to.</p>':on?'<p><b style="color:var(--red)">Red</b> = factors or proteins the drug acts on.</p>':'';
- $('lensinfo').innerHTML=`<h3>${L.t}</h3><p>${L.d}</p>${key}`;
- const n=NODES[state.node]||NODES.X;
- $('nodeinfo').innerHTML=`<h3>${n.name}</h3><div class="kv"><b>Vitamin K-dep.</b><span>${n.vk}</span><b>Half-life</b><span>${n.hl}</span><b>Shows on</b><span>${n.lab}</span></div><p>${n.p}</p><p>${n.c}</p>`;
-}
-
-/* ---------- decoder ---------- */
-const DX={
- '000':{h:'Normal screens, but the patient bleeds',l:[['Antiplatelet drugs','Aspirin, P2Y12 inhibitors, NSAIDs, SSRIs. Screening tests never see them.'],['Uremia','Impaired GPIb–vWF and GPIIb/IIIa function; worse with anemia.'],['Von Willebrand disease','Mucosal bleeding history; aPTT is often normal.'],['Low-level DOAC','Apixaban often leaves PT and aPTT normal.'],['Factor XIII deficiency, hyperfibrinolysis, vessel-wall disease','Rare, but invisible to PT/aPTT.']],n:['Review every drug, including OTC NSAIDs and supplements','BUN/creatinine, hemoglobin (anemia worsens platelet margination)','vWF antigen, activity and VIII if history is suggestive','Fibrinogen; drug-calibrated anti-Xa if on a DOAC']},
- '100':{h:'Isolated prolonged PT/INR',l:[['Warfarin','Most common cause by far.'],['Vitamin K deficiency','NPO, antibiotics, malnutrition, cholestasis, fat malabsorption. VII falls first.'],['Early liver disease','Synthetic loss shows first in VII.'],['Xa inhibitor','Rivaroxaban and edoxaban prolong PT more than apixaban.'],['Factor VII deficiency','Rare, congenital.']],n:['Medication list and nutritional history','Trial of vitamin K: correction in 12–24 h confirms deficiency','Factor V level: low in liver disease, normal in vitamin K deficiency','Mixing study corrects (deficiency)']},
- '010':{h:'Isolated prolonged aPTT',l:[['Unfractionated heparin','Including a sample drawn through a heparinized line.'],['Lupus anticoagulant','Prolongs the test but promotes thrombosis.'],['Factor VIII, IX or XI deficiency','Hemophilia, or an acquired VIII inhibitor in an older patient with sudden large bruises.'],['Direct thrombin inhibitor','Argatroban, bivalirudin, dabigatran.'],['Factor XII or prekallikrein deficiency','Long aPTT, no bleeding.'],['Von Willebrand disease','When VIII is low.']],n:['Confirm the draw site; repeat peripherally','Thrombin time (very long with heparin or DTI) or anti-Xa','Mixing study: corrects = deficiency; fails to correct = inhibitor (LA, VIII inhibitor, heparin)','Bleeding history separates XII deficiency and LA (no bleeding) from hemophilia and VIII inhibitor']},
- '110':{h:'Both PT and aPTT prolonged',l:[['Supratherapeutic warfarin or severe vitamin K deficiency','II, IX and X are now low too.'],['Liver disease','Broad synthetic loss.'],['Anticoagulant effect','Argatroban, dabigatran, high-level Xa inhibitor, heparin overdose.'],['Early DIC','Check fibrinogen and D-dimer; platelets may still be normal.'],['Low fibrinogen or dilution','After massive transfusion or with hyperfibrinolysis.'],['Factor X, V or II deficiency','AL amyloidosis can cause acquired X deficiency.']],n:['Fibrinogen, D-dimer, smear','Factor V and VIII: liver (V low, VIII high), vitamin K deficiency (V normal), DIC (both low)','Medication timing and renal function for DOACs','Mixing study if no clear cause']},
- '001':{h:'Isolated thrombocytopenia',l:[['Drug-induced','Vancomycin, piperacillin–tazobactam, linezolid, TMP-SMX, valproate and many more.'],['HIT','Platelets fall 30–50% on days 5–10 of heparin, or sooner with recent exposure.'],['Sepsis','Common in early sepsis even before DIC.'],['Pseudothrombocytopenia','EDTA-induced clumping; repeat in a citrate tube and look at the smear.'],['ITP, hypersplenism, alcohol, marrow disease','Context and smear guide.'],['TTP','Schistocytes, hemolysis (LDH, haptoglobin), organ ischemia. Do not miss.']],n:['Peripheral smear: clumps, schistocytes, blasts','4Ts score if on heparin; PF4 antibody if intermediate or high','LDH, haptoglobin, bilirubin, reticulocytes if schistocytes','Avoid platelet transfusion in suspected HIT or TTP unless life-threatening bleeding']},
- '101':{h:'Long PT and low platelets',l:[['Chronic liver disease with splenomegaly','Low thrombopoietin and splenic sequestration plus synthetic loss.'],['Early DIC','Sepsis, malignancy, trauma.'],['Sepsis with vitamin K deficiency','Common in ICU patients on antibiotics.']],n:['Fibrinogen, D-dimer, smear','Liver tests and spleen size','Factor VIII (high in liver disease, low in DIC)']},
- '011':{h:'Long aPTT and low platelets',l:[['HIT in a patient on heparin','The aPTT is from the heparin; the low count is the warning. Thrombosis is the risk.'],['Antiphospholipid syndrome','Lupus anticoagulant plus mild thrombocytopenia; arterial or venous clots.'],['DIC','Fibrinogen and D-dimer will help.']],n:['4Ts score and PF4 antibody','Look for new thrombosis (duplex if limb symptoms)','Lupus anticoagulant panel if not on heparin']},
- '111':{h:'PT, aPTT and platelets all abnormal',l:[['DIC','Low or falling fibrinogen, very high D-dimer, schistocytes possible.'],['Advanced liver disease','Rebalanced but fragile; D-dimer can be moderately high.'],['Dilutional coagulopathy','Massive transfusion with crystalloid and red cells.'],['Severe sepsis','Often overlaps with DIC.']],n:['Fibrinogen, D-dimer, smear; repeat every 6–12 h to see the trend','ISTH overt DIC score (platelets, D-dimer, PT, fibrinogen)','Treat the cause; replace products for bleeding or procedures, not for numbers','Factor VIII separates liver disease from DIC']}
-};
-const SEG=[['pt','PT/INR',['Normal','Prolonged']],['aptt','aPTT',['Normal','Prolonged']],['plt','Platelets',['Normal','Low']]];
-function renderLabs(){
- $('seg').innerHTML=SEG.map(([k,l,o])=>`<fieldset><legend>${l}</legend><div class="opts">${o.map((t,i)=>`<button data-k="${k}" data-v="${i}" aria-pressed="${state[k]===i}">${t}</button>`).join('')}</div></fieldset>`).join('');
- $('seg').onclick=e=>{const b=e.target.closest('button');if(b){state[b.dataset.k]=+b.dataset.v;renderLabs();save()}};
- const d=DX[`${state.pt}${state.aptt}${state.plt}`];
- $('labres').innerHTML=`<div><h3>${d.h}</h3><ul class="ddx">${d.l.map(x=>`<li><b>${x[0]}</b>${x[1]}</li>`).join('')}</ul></div><div class="next"><strong>Next steps</strong><ul>${d.n.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
 }
 
 /* ---------- drugs ---------- */
@@ -548,48 +376,6 @@ function renderDrugs(){
  $('drugrows').innerHTML=DR.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="tag ${r[2]}">${ph[r[2]]} · step ${r[3]}</span></td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('');
 }
 
-/* ---------- cases ---------- */
-const CASES=[
- {t:'The INR that rose on its own',v:'A 68-year-old man is on post-op day 4 after a colectomy. He has been NPO and on piperacillin–tazobactam. He takes no anticoagulants. INR has risen from 1.0 to 1.9; aPTT, platelets and liver tests are normal.',q:'What is the most likely mechanism?',
-  o:[['Vitamin K deficiency, with factor VII falling first',1,'Right. No dietary vitamin K plus antibiotics that reduce gut menaquinone. VII has the shortest half-life, and it is in the PT pathway only.'],['Early DIC from an anastomotic leak',0,'DIC would usually affect platelets, fibrinogen and D-dimer, and both PT and aPTT as it progresses.'],['Lupus anticoagulant',0,'LA classically prolongs the aPTT, not an isolated PT.'],['Hepatic synthetic failure from shock liver',0,'Possible in principle, but liver tests are normal and nothing suggests hypoperfusion. A normal factor V would argue against liver failure.']],
-  link:'Give vitamin K 10 mg (IV works in about 6–12 h, oral in about 24 h). If you want proof, factor V is normal in vitamin K deficiency and low in liver failure.',s:5},
- {t:'Platelets dropping on heparin',v:'A 74-year-old woman admitted with a PE is on day 7 of an unfractionated heparin infusion. Platelets have fallen from 240 to 98. Her left arm is newly swollen. No other cause is evident.',q:'What is the best next step?',
-  o:[['Stop all heparin, start a non-heparin anticoagulant (e.g., argatroban), send a PF4 antibody test',1,'Right. The 4Ts score is high (timing, fall >50%, new thrombosis, no other cause), so you treat before the result. Remove heparin flushes and coated catheters too.'],['Switch to enoxaparin',0,'LMWH cross-reacts with HIT antibodies and can sustain the process.'],['Transfuse platelets before starting argatroban',0,'HIT is a thrombotic disorder. Prophylactic platelet transfusion is avoided unless bleeding is serious.'],['Start warfarin today',0,'Warfarin drops protein C fast while thrombin generation is high, which can cause venous limb gangrene. Start only after platelets recover (usually ≥150) and overlap for at least 5 days.']],
-  link:'IgG antibodies bind PF4–heparin complexes and activate platelets through FcγRIIa. Activated platelets release procoagulant microparticles and drive thrombin generation, so the low count is a sign of consumption into clot.',s:3},
- {t:'Cirrhosis and a tense abdomen',v:'A 58-year-old man with Child-Pugh C alcohol-related cirrhosis has tense ascites. INR 2.3, platelets 52. The nurse asks whether to give FFP and platelets before paracentesis.',q:'What do you advise?',
-  o:[['Proceed without FFP or platelets',1,'Right. Current AGA and AASLD guidance advise against routinely correcting INR or platelets before paracentesis. Serious bleeding is rare.'],['Give FFP to bring INR below 1.5 first',0,'INR measures only procoagulants and does not predict procedural bleeding here. FFP adds volume, raises portal pressure and rarely normalizes INR.'],['Give vitamin K 10 mg IV and wait 24 h',0,'The INR is high from synthetic failure, not deficiency. A single dose is reasonable if malnourished, but not a reason to delay.'],['Transfuse platelets to above 100',0,'Not needed for paracentesis, and transfusion carries real risk.']],
-  link:'Liver disease lowers procoagulant factors but also antithrombin and protein C, while factor VIII and vWF rise. Hemostasis is rebalanced. Viscoelastic tests (TEG, ROTEM) reflect this better than INR for higher-risk procedures.',s:9},
- {t:'Hematemesis on apixaban',v:'An 81-year-old woman with atrial fibrillation takes apixaban 5 mg twice daily; last dose 3 hours ago. She has hematemesis, HR 118, BP 84/50, Hgb 6.9. INR is 1.3.',q:'Which statement is correct?',
-  o:[['An INR of 1.3 means apixaban effect is minimal',0,'Apixaban barely moves the PT. Three hours post-dose is near peak level.'],['Meaningful apixaban effect is likely; resuscitate, plan endoscopy, and for life-threatening bleeding give andexanet alfa or 4F-PCC per protocol',1,'Right. Hold the drug, transfuse, scope, and consider reversal for life-threatening bleeding. A drug-calibrated anti-Xa level confirms what is on board.'],['Give vitamin K 10 mg IV',0,'Apixaban does not act on vitamin K-dependent synthesis.'],['Four units of FFP will reverse apixaban',0,'FFP adds factor X but in amounts far too small against a direct inhibitor, and adds volume.']],
-  link:'Direct Xa inhibitors block free Xa and Xa within prothrombinase, so the thrombin burst fails. TXA is not recommended for GI bleeding (HALT-IT showed no benefit and more VTE).',s:7},
- {t:'Subdural on warfarin',v:'A 77-year-old man on warfarin for atrial fibrillation falls and has an acute subdural hematoma. INR 3.4.',q:'What is the best reversal strategy?',
-  o:[['4-factor PCC plus vitamin K 10 mg IV',1,'Right. PCC replaces II, VII, IX and X within minutes. Vitamin K lets the liver make functional factors to replace them before the PCC wears off.'],['Vitamin K 10 mg IV alone',0,'Takes 6–24 h to act; too slow for intracranial bleeding.'],['4-factor PCC alone',0,'Factor VII from PCC has a half-life of about 6 h. Without vitamin K, the INR rebounds.'],['FFP as the preferred agent',0,'Large volume, slower, needs thawing. Use only if PCC is unavailable.']],
-  link:'This combination follows directly from factor half-lives: PCC gives an immediate supply; vitamin K restores production. Recheck INR shortly after PCC and again at 6–12 h.',s:5},
- {t:'Septic and oozing',v:'A 66-year-old woman with urosepsis is in septic shock and oozing from IV sites. Platelets 38, INR 2.0, aPTT 52 s, fibrinogen 90 mg/dL, D-dimer markedly elevated, a few schistocytes.',q:'What is the best management?',
-  o:[['Treat sepsis aggressively and replace for bleeding: platelets (keep >50), cryoprecipitate (fibrinogen >150), FFP',1,'Right. The cause drives DIC. Products are given because she is bleeding, not to fix numbers in a non-bleeding patient.'],['Start tranexamic acid',0,'In most DIC fibrinolysis is suppressed, and TXA risks thrombosis. It is reserved for hyperfibrinolytic forms (e.g., APL, some trauma).'],['Start a heparin infusion',0,'Heparin is reserved for thrombosis-predominant DIC (purpura fulminans, large-vessel clots, Trousseau syndrome).'],['Give nothing until labs normalize',0,'She is bleeding with fibrinogen below 100 and platelets below 50; targeted replacement is indicated.']],
-  link:'Cytokines make monocytes and endothelium express tissue factor. Thrombin is generated in every vessel, consuming platelets, fibrinogen and factors and depleting antithrombin and protein C. D-dimer rises as plasmin breaks the scattered fibrin.',s:5},
- {t:'Oozing after a dialysis catheter',v:'A 70-year-old man with ESRD missed two dialysis sessions. After tunneled catheter placement he keeps oozing at the site. Platelets 210, PT and aPTT normal, Hgb 7.5.',q:'Which immediate intervention is most useful?',
-  o:[['Desmopressin 0.3 mcg/kg IV, plus urgent dialysis and correction of anemia',1,'Right. DDAVP works within about an hour and lasts 4–8 h. Dialysis removes the toxins, and RBC transfusion improves platelet margination.'],['Platelet transfusion',0,'Transfused platelets become dysfunctional in the same uremic plasma.'],['FFP',0,'Factors are normal; this is a platelet function problem.'],['Vitamin K',0,'No factor deficiency is present.']],
-  link:'Uremic toxins impair GPIb–vWF binding and GPIIb/IIIa activation and reduce TXA₂. DDAVP releases large vWF multimers from endothelium. Anemia matters: red cells push platelets toward the vessel wall.',s:2},
- {t:'A long aPTT that does not correct',v:'A 46-year-old woman is admitted with cellulitis and needs incision and drainage. aPTT 58 s, PT normal, not on heparin. She had a DVT at 39 and two pregnancy losses. A 1:1 mixing study does not correct.',q:'What is the most likely explanation?',
-  o:[['Lupus anticoagulant: prolongs the test in vitro, but is prothrombotic in vivo',1,'Right. Non-correction means an inhibitor. Her history fits antiphospholipid syndrome. Bleeding is not expected; thrombosis is.'],['Hemophilia A',0,'A deficiency would correct on mixing, and she has no bleeding history.'],['Factor XII deficiency',0,'Also corrects on mixing.'],['Heparin contamination',0,'Also fails to correct, but she is not on heparin. A normal thrombin time would exclude it.']],
-  link:'LA antibodies bind phospholipid–protein complexes and steal the phospholipid the aPTT reagent needs. Confirm with dRVVT, anticardiolipin and anti-β2-glycoprotein I, repeated at 12 weeks. In triple-positive APS, warfarin is preferred over DOACs.',s:6}
-];
-function renderCase(){
- const n=CASES.length,i=Math.min(state.ci,n),done=Object.keys(state.ans).length,score=Object.entries(state.ans).filter(([k,v])=>CASES[k]&&CASES[k].o[v]&&CASES[k].o[v][1]).length;
- if(i>=n){$('case').innerHTML=`<div class="chead"><span>All cases done</span><span>Score ${score} of ${n}</span></div><div class="bar"><i style="width:100%"></i></div><h3>You finished all ${n} cases</h3><p class="vig">Revisit any step in the stepper above, or reset to try again.</p><div class="cnav"><button id="reset">Start over</button></div>`;$('reset').onclick=()=>{state.ci=0;state.ans={};renderCase();save()};return}
- const c=CASES[i],a=state.ans[i];
- const opts=c.o.map((o,j)=>{let cls='';if(a!==undefined){if(o[1])cls='right';else if(j===a)cls='wrong'}return `<button class="opt ${cls}" data-j="${j}" ${a!==undefined?'disabled':''}>${o[0]}${a!==undefined&&(o[1]||j===a)?`<small>${o[2]}</small>`:''}</button>`}).join('');
- $('case').innerHTML=`<div class="chead"><span>Case ${i+1} of ${n} · ${c.t}</span><span>Score ${score} of ${done}</span></div><div class="bar"><i style="width:${(i/n)*100}%"></i></div>
- <p class="vig">${c.v}</p><p class="qq">${c.q}</p>${opts}
- ${a!==undefined?`<div class="box fbk"><b>The physiology behind it</b>${c.link}</div>`:''}
- <div class="cnav"><button class="sec" id="cprev" ${i?'':'disabled'}>Previous</button>${a!==undefined?`<button id="cnext">${i<n-1?'Next case':'See score'}</button><button class="sec" id="crev">Revisit step ${c.s}: ${STEPS[c.s].n}</button>`:''}</div>`;
- $('case').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{state.ans[i]=+b.dataset.j;renderCase();save()});
- $('cprev').onclick=()=>{state.ci=Math.max(0,i-1);renderCase();save()};
- if($('cnext'))$('cnext').onclick=()=>{state.ci=i+1;renderCase();save();scrollToEl($('cases'))};
- if($('crev'))$('crev').onclick=()=>{go(c.s);scrollToEl($('top'))};
-}
-
 const PEARLS=[
  ['PT and aPTT test plasma, not clots','No platelets, no endothelium. They time the first fibrin strand, which is about 5% of the thrombin a real clot makes.'],
  ['Two factors split the big three','Factor V: low in liver disease, normal in vitamin K deficiency. Factor VIII: high in liver disease, low in DIC.'],
@@ -602,8 +388,8 @@ const PEARLS=[
 ];
 $('pgrid').innerHTML=PEARLS.map(p=>`<div class="pearl"><b>${p[0]}</b>${p[1]}</div>`).join('');
 
-buildStepper();buildCascade();
-renderStep();renderCascade();renderLabs();renderDrugs();renderCase();
+buildStepper();
+renderStep();renderDrugs();
 }
 </script>
 </body>
