@@ -57,8 +57,13 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
 .ask{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:16px}
 .ask button{margin-top:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;min-height:40px;font-weight:600}
 .ask .ans{margin-top:8px;display:none}.ask.open .ans{display:block}.ask.open button{display:none}
-.steps{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px}
-.steps button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-size:14px;min-height:44px;text-align:left;line-height:1.2}
+.steps{display:flex;flex-direction:column;gap:6px}
+.steprow{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:8px;align-items:center}
+.steprow-label{font-size:12.5px;font-weight:700;color:var(--mute);display:flex;align-items:center;gap:6px}
+.steprow-label b{width:8px;height:8px;border-radius:50%;flex:none}
+.steprow-btns{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.steps button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-size:14px;min-height:44px;text-align:left;line-height:1.2;overflow-wrap:anywhere}
+@media(max-width:520px){.steprow{grid-template-columns:minmax(0,1fr);gap:4px}.steprow-btns{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .steps button span{display:block;font-weight:700;font-size:12px;color:var(--mute)}
 .steps button[aria-current=true]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
 .ctrl{display:flex;gap:10px;align-items:center}
@@ -100,7 +105,7 @@ pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
   <div class="stage" id="stepper" tabindex="0" aria-label="Hemostasis stepper, use left and right arrow keys">
    <div class="viz">
     <svg id="vessel" viewBox="0 0 800 380" role="img" aria-label="Diagram of a blood vessel at the current step"></svg>
-    <div class="steps" id="stepbar" role="tablist"></div>
+    <div class="steps" id="stepbar" role="tablist" aria-label="Steps"></div>
    </div>
    <div class="panel" id="panel" aria-live="polite"></div>
   </div>
@@ -328,19 +333,23 @@ function buildStepper(){
    <text class="lbl b" x="200" y="240" text-anchor="middle">tPA</text><text class="lbl b" x="600" y="240" text-anchor="middle">tPA</text>
    <text class="lbl b" x="400" y="126" text-anchor="middle">plasminogen → plasmin on fibrin</text>${dd}<text class="lbl" x="610" y="170" text-anchor="middle">D-dimer fragments</text>`)}
  `;
- $('stepbar').innerHTML=STEPS.map((s,i)=>`<button role="tab" data-i="${i}"><span>${i}</span>${s.n}</button>`).join('');
+ /* steps grouped by phase, one row each, so the bar never scrolls sideways */
+ $('stepbar').innerHTML=['b','p','s','c'].map(ph=>{
+  const label={b:'Baseline',p:'Primary',s:'Coagulation',c:'Control'}[ph];
+  const btns=STEPS.map((s,i)=>[s,i]).filter(([s])=>s.ph===ph).map(([s,i])=>`<button role="tab" data-i="${i}"><span>${i}</span>${s.n}</button>`).join('');
+  return `<div class="steprow"><div class="steprow-label"><b style="background:${PH[ph][1]}"></b>${label}</div><div class="steprow-btns">${btns}</div></div>`;
+ }).join('');
  $('stepbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
  $('stepper').addEventListener('keydown',e=>{if(e.target.closest('button')&&e.target.closest('.ask'))return;if(e.key==='ArrowRight'){go(state.step+1);e.preventDefault()}if(e.key==='ArrowLeft'){go(state.step-1);e.preventDefault()}});
 }
 function go(i){state.step=Math.max(0,Math.min(STEPS.length-1,i));renderStep();save()}
 /* Scroll only the step bar sideways, never the page */
-function revealStepButton(b){const bar=$('stepbar');const l=b.offsetLeft-bar.offsetLeft,r=l+b.offsetWidth;if(l<bar.scrollLeft)bar.scrollLeft=l;else if(r>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=r-bar.clientWidth}
 function renderStep(){
  const k=state.step,s=STEPS[k];
  document.querySelectorAll('#vessel .g').forEach(g=>{g.classList.toggle('on',k>=+g.dataset.a&&k<=+g.dataset.b)});
  $('topwall').classList.toggle('con',k>=1&&k<=3);
  $('fibrin').classList.toggle('lyse',k===10);
- document.querySelectorAll('#stepbar button').forEach(b=>{const on=+b.dataset.i===k;b.setAttribute('aria-current',on);if(on)revealStepButton(b)});
+ document.querySelectorAll('#stepbar button').forEach(b=>{const on=+b.dataset.i===k;b.setAttribute('aria-current',on)});
  const ph=PH[s.ph];
  $('panel').innerHTML=`<div class="phase"><b style="background:${ph[1]}"></b>Step ${k} of ${STEPS.length-1} · ${ph[0]}</div>
  <h3>${s.t}</h3><ul>${s.what.map(w=>`<li>${w}</li>`).join('')}</ul>
