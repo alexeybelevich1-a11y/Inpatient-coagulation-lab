@@ -17,7 +17,7 @@ export const DISORDER_MATRIX = [
     plt: 'Normal',
     mix: 'Corrects (0h & 2h)',
     pattern: 'Identical to Hemophilia A (deep joint/muscle bleeds)',
-    acuteTx: 'Recombinant Factor IX concentrate. (NEVER DDAVP; NEVER Cryoprecipitate — neither contains FIX!)'
+    acuteTx: 'Recombinant Factor IX concentrate. (never DDAVP; never Cryoprecipitate — neither contains FIX)'
   },
   {
     name: 'Hemophilia C',
@@ -36,8 +36,8 @@ export const DISORDER_MATRIX = [
     aptt: '↑↑↑ (>80s)',
     plt: 'Normal',
     mix: 'Corrects (0h & 2h)',
-    pattern: 'ZERO clinical bleeding (in vitro glass/silica artifact)',
-    acuteTx: 'Reassurance ONLY. Proceed to surgery; NEVER transfuse FFP.'
+    pattern: 'Zero clinical bleeding (in vitro glass/silica artifact)',
+    acuteTx: 'Reassurance only. Proceed to surgery; never transfuse FFP.'
   },
   {
     name: 'Acquired Hemophilia A (FVIII Inhibitor)',
@@ -45,7 +45,7 @@ export const DISORDER_MATRIX = [
     pt: 'Normal',
     aptt: '↑↑',
     plt: 'Normal',
-    mix: '0h near-corrects → 2h @ 37°C PROLONGS!',
+    mix: '0h near-corrects → 2h @ 37°C prolongs.',
     pattern: 'Elderly/postpartum/RA/cancer: massive flank ecchymoses, retroperitoneal bleeds',
     acuteTx: 'Titer >5 BU: rFVIIa (NovoSeven) or aPCC (FEIBA) or rpFVIII + Steroids ± Rituximab/Cyclophosphamide.'
   },
@@ -55,9 +55,9 @@ export const DISORDER_MATRIX = [
     pt: 'Normal (rarely ↑)',
     aptt: '↑↑',
     plt: 'Normal / Mild ↓',
-    mix: 'Fails at BOTH 0h & 2h',
-    pattern: 'PARADOXICAL THROMBOSIS (DVT/PE/stroke) & recurrent fetal loss — NOT bleeding!',
-    acuteTx: 'Anticoagulate if thrombosis! Monitor UFH with chromogenic anti-Xa (not aPTT); warfarin preferred over DOACs in triple-positive APS.'
+    mix: 'Fails at both 0h & 2h',
+    pattern: 'Paradoxical thrombosis (DVT/PE/stroke) & recurrent fetal loss — not bleeding.',
+    acuteTx: 'Anticoagulate if thrombosis. Monitor UFH with chromogenic anti-Xa (not aPTT); warfarin preferred over DOACs in triple-positive APS.'
   },
   {
     name: 'von Willebrand Disease (Types 1 / 2 / 3)',
@@ -67,24 +67,24 @@ export const DISORDER_MATRIX = [
     plt: 'Normal (↓ in 2B)',
     mix: 'Corrects if ↑ aPTT',
     pattern: 'Epistaxis, menorrhagia, gingival/GI oozing, post-extraction bleeding',
-    acuteTx: 'Type 1: DDAVP (watch Na & tachyphylaxis!) + TXA. Type 2B / Type 3 / Major Surgery: vWF concentrate (Humate-P / Vonvendi).'
+    acuteTx: 'Type 1: DDAVP (watch Na & tachyphylaxis) + TXA. Type 2B / Type 3 / Major Surgery: vWF concentrate (Humate-P / Vonvendi).'
   },
   {
     name: 'Factor XIII Deficiency',
     factor: 'Factor XIII (Cross-linker)',
-    pt: 'Normal!',
-    aptt: 'Normal!',
-    plt: 'Normal!',
+    pt: 'Normal.',
+    aptt: 'Normal.',
+    plt: 'Normal.',
     mix: 'N/A (Normal coags)',
-    pattern: 'DELAYED bleeding 12–36h post-op, spontaneous ICH, newborn umbilical stump bleed',
+    pattern: 'Delayed bleeding 12–36h post-op, spontaneous ICH, newborn umbilical stump bleed',
     acuteTx: 'Factor XIII concentrate (preferred) or Cryoprecipitate in acute emergency.'
   },
   {
     name: 'Uremic Platelet Dysfunction',
     factor: 'Qualitative GPIIb/IIIa–vWF defect',
-    pt: 'Normal!',
-    aptt: 'Normal!',
-    plt: 'Normal count!',
+    pt: 'Normal.',
+    aptt: 'Normal.',
+    plt: 'Normal count.',
     mix: 'N/A (Normal coags)',
     pattern: 'ESRD mucosal/GI angiodysplasia/pericardial/access-site oozing',
     acuteTx: 'DDAVP 0.3 mcg/kg IV (30 min onset) + Urgent heparin-free dialysis + PRBCs to Hct 26–30% ± Conjugated estrogens.'
@@ -97,11 +97,11 @@ export const DISORDER_MATRIX = [
     plt: '↓ (Splenic)',
     mix: 'Corrects',
     pattern: 'Portal-hypertensive variceal GI bleed ("rebalanced hemostasis")',
-    acuteTx: 'Restrictive PRBCs (Hb 7–8), octreotide + ceftriaxone; AVOID routine FFP! Cryo ONLY if active bleed + Fibrinogen <100–120.'
+    acuteTx: 'Restrictive PRBCs (Hb 7–8), octreotide + ceftriaxone; AVOID routine FFP. Cryo only if active bleed + Fibrinogen <100–120.'
   },
   {
     name: 'Acute Overt DIC',
-    factor: 'Global consumption (BOTH FV & FVIII low)',
+    factor: 'Global consumption (both FV & FVIII low)',
     pt: '↑↑',
     aptt: '↑↑',
     plt: '↓↓ + Schistocytes',
@@ -126,57 +126,57 @@ export const REVERSAL_AGENTS = [
     agent: '4-Factor PCC (Kcentra)',
     contains: 'Factors II, VII, IX, X + Protein C & S (+ trace Heparin)',
     indication: '1st-line for life-threatening Warfarin bleed; off-label/alternative for Apixaban/Rivaroxaban life-threatening bleed',
-    dosing: 'Warfarin: 25 U/kg (INR 2–4), 35 U/kg (INR 4–6), 50 U/kg (INR >6) + ALWAYS give Vitamin K 10 mg slow IV! Xa-DOAC: 50 U/kg (or 2,000 U fixed).',
-    pitfall: 'CONTRAINDICATED in recent HIT (contains heparin). Without IV Vitamin K, warfarin INR rebounds at 6–12h when Factor VII wears off!'
+    dosing: 'Warfarin: 25 U/kg (INR 2–4), 35 U/kg (INR 4–6), 50 U/kg (INR >6) + always give Vitamin K 10 mg slow IV. Xa-DOAC: 50 U/kg (or 2,000 U fixed).',
+    pitfall: 'Contraindicated in recent HIT (contains heparin). Without IV Vitamin K, warfarin INR rebounds at 6–12h when Factor VII wears off.'
   },
   {
     agent: 'Cryoprecipitate',
     contains: 'Fibrinogen (I), Factor VIII, vWF, Factor XIII, Fibronectin ("CRYO-5")',
     indication: 'Hypofibrinogenemia (<100–150 mg/dL in DIC/trauma; <200 mg/dL in OB hemorrhage), acute tPA bleed, or emergency FXIII deficiency',
     dosing: '10-unit pool (~100–150 mL) raises Fibrinogen by ~50–70 mg/dL in an adult.',
-    pitfall: 'Contains ZERO Factor V and ZERO Factor IX. Not preferred for congenital Hemophilia A or vWD when viral-inactivated concentrates are available.'
+    pitfall: 'Contains zero Factor V and zero Factor IX. Not preferred for congenital Hemophilia A or vWD when viral-inactivated concentrates are available.'
   },
   {
     agent: 'Fresh Frozen Plasma (FFP)',
     contains: 'All soluble clotting factors & anticoagulants at ~1 IU/mL physiologic dilution',
     indication: '1:1:1 Massive Transfusion Protocol, TTP plasmapheresis, Bleeding DIC (with Cryo/Plt), isolated Factor V or XI surgical bleeding',
     dosing: '15–20 mL/kg (~4–6 units in a 70 kg adult) needed to raise factor levels by ~20–30%.',
-    pitfall: 'High risk of TACO/portal hypertension overload; intrinsic INR of FFP is ~1.3–1.6, so it NEVER normalizes mildly elevated INRs (1.3–1.8)!'
+    pitfall: 'High risk of TACO/portal hypertension overload; intrinsic INR of FFP is ~1.3–1.6, so it never normalizes mildly elevated INRs (1.3–1.8).'
   },
   {
     agent: 'DDAVP (Desmopressin)',
     contains: 'Synthetic V2 agonist — triggers release of endogenous endothelial vWF + Factor VIII',
     indication: 'Type 1 vWD, Mild Hemophilia A (proven responder), Acute Uremic Platelet Dysfunction',
     dosing: '0.3 mcg/kg IV in 50 mL NS over 20–30 min (or 300 mcg intranasal); peaks in 30–60 min.',
-    pitfall: 'Free-water retention → severe hyponatremia/seizures (restrict fluids!); tachyphylaxis after 2–3 doses; CONTRAINDICATED in Type 2B vWD; useless in Hemophilia B & Type 3 vWD.'
+    pitfall: 'Free-water retention → severe hyponatremia/seizures (restrict fluids); tachyphylaxis after 2–3 doses; contraindicated in Type 2B vWD; useless in Hemophilia B & Type 3 vWD.'
   },
   {
     agent: 'Bypassing Agents: rFVIIa / aPCC (FEIBA)',
     contains: 'NovoSeven (recombinant VIIa) or FEIBA (activated II, VIIa, IX, X)',
     indication: 'Acquired Hemophilia A (FVIII autoantibody) or Congenital Hemophilia A/B with high-titer inhibitor (>5 BU)',
     dosing: 'rFVIIa: 70–90 mcg/kg IV q2–3h. FEIBA: 50–100 U/kg IV q8–12h (max 200 U/kg/day).',
-    pitfall: 'Thrombotic risk (avoid combining FEIBA + emicizumab due to TMA/thrombosis risk!). Must pair with immunosuppression in Acquired Hemophilia A.'
+    pitfall: 'Thrombotic risk (avoid combining FEIBA + emicizumab due to TMA/thrombosis risk). Must pair with immunosuppression in Acquired Hemophilia A.'
   },
   {
     agent: 'Idarucizumab (Praxbind)',
     contains: 'Humanized monoclonal Fab fragment binding Dabigatran (350× affinity vs thrombin)',
     indication: 'Life-threatening bleeding or emergent surgery on Dabigatran',
     dosing: '5 g IV total (given as two consecutive 2.5 g vials).',
-    pitfall: 'Works ONLY for dabigatran (zero effect on apixaban/rivaroxaban). In severe AKI, extravascular dabigatran can redistribute at 12–24h (check TT; dabigatran is also dialyzable).'
+    pitfall: 'Works only for dabigatran (zero effect on apixaban/rivaroxaban). In severe AKI, extravascular dabigatran can redistribute at 12–24h (check TT; dabigatran is also dialyzable).'
   },
   {
     agent: 'Andexanet alfa (Andexxa)',
     contains: 'Recombinant catalytically inactive Factor Xa decoy protein',
     indication: 'Life-threatening intracranial or GI bleeding on Apixaban or Rivaroxaban (taken within 18h)',
     dosing: 'Low-dose (400 mg bolus + 4 mg/min × 2h) vs High-dose (800 mg bolus + 8 mg/min × 2h) based on agent, dose & timing.',
-    pitfall: ' ~10% arterial/venous thrombotic rebound rate; causes transient heparin resistance (binds UFH-ATIII — avoid before cardiopulmonary bypass!).'
+    pitfall: ' ~10% arterial/venous thrombotic rebound rate; causes transient heparin resistance (binds UFH-ATIII — avoid before cardiopulmonary bypass).'
   },
   {
     agent: 'Tranexamic Acid (TXA)',
     contains: 'Lysine analog blocking plasminogen binding to fibrin (antifibrinolytic)',
     indication: 'Trauma (<3h), Postpartum hemorrhage, Mucosal bleeding in vWD / Hemophilia C / Thrombocytopenia, Hyperfibrinolysis',
     dosing: '1 g IV over 10 min (trauma/PPH: + 1 g over 8h) or 1,000–1,300 mg PO TID / mouthwash for oral oozing.',
-    pitfall: 'RELATIVE CONTRAINDICATION in gross upper-tract hematuria (ureteral clot colic/obstruction!) and non-hyperfibrinolytic thrombotic DIC.'
+    pitfall: 'Relative CONTRAINDICATION in gross upper-tract hematuria (ureteral clot colic/obstruction) and non-hyperfibrinolytic thrombotic DIC.'
   }
 ];
 
@@ -213,7 +213,7 @@ export const RANDOM_LAB_CHALLENGES = [
   },
   {
     id: 'rl-3',
-    clue: '31F with acute DVT/PE and prior 2nd-trimester fetal loss; labs drawn BEFORE starting anticoagulation.',
+    clue: '31F with acute DVT/PE and prior 2nd-trimester fetal loss; labs drawn before starting anticoagulation.',
     labs: { pt: '12.0 s (INR 1.0)', aptt: '65.2 s (H)', plt: '138 k', fib: '340 mg/dL', mix: '0h: 59s · 2h: 60s (Fails)' },
     answer: 'Lupus Anticoagulant (APS) — Anticoagulate & monitor UFH via Chromogenic Anti-Xa',
     options: [
@@ -254,17 +254,17 @@ export const RANDOM_LAB_CHALLENGES = [
     ],
     correct: 1,
     conceptTag: 'cirrhosis-vs-dic',
-    why: 'Crashing fibrinogen (<100), severe thrombocytopenia, schistocytes, and consumption of BOTH Factor V and Factor VIII confirm acute DIC.'
+    why: 'Crashing fibrinogen (<100), severe thrombocytopenia, schistocytes, and consumption of both Factor V and Factor VIII confirm acute DIC.'
   },
   {
     id: 'rl-6',
     clue: '54F alcoholic cirrhosis admitted for tense ascites paracentesis; hemodynamically stable, no bleeding.',
     labs: { pt: '21.9 s (INR 2.0)', aptt: '38.2 s (H)', plt: '61 k (L)', fib: '175 mg/dL', mix: 'Factor V 32% · Factor VIII 195%' },
-    answer: 'Rebalanced Cirrhosis Coagulopathy — Proceed with paracentesis WITHOUT prophylactic FFP',
+    answer: 'Rebalanced Cirrhosis Coagulopathy — Proceed with paracentesis without prophylactic FFP',
     options: [
       'Transfuse 4 units FFP before paracentesis',
       'Give 4-Factor PCC 35 U/kg before paracentesis',
-      'Rebalanced Cirrhosis Coagulopathy — Proceed with paracentesis WITHOUT prophylactic FFP',
+      'Rebalanced Cirrhosis Coagulopathy — Proceed with paracentesis without prophylactic FFP',
       'Acute DIC — Transfuse 10 units Cryoprecipitate'
     ],
     correct: 2,
@@ -304,7 +304,7 @@ export const RANDOM_LAB_CHALLENGES = [
   {
     id: 'rl-9',
     clue: '73F on Apixaban 5 mg BID (last dose 4h ago) with acute basal ganglia intracerebral hemorrhage.',
-    labs: { pt: '12.3 s (INR 1.1)', aptt: '29.8 s', plt: '215 k', fib: '330 mg/dL', mix: 'Routine PT/aPTT normal!' },
+    labs: { pt: '12.3 s (INR 1.1)', aptt: '29.8 s', plt: '215 k', fib: '330 mg/dL', mix: 'Routine PT/aPTT normal.' },
     answer: 'Active Apixaban ICH — Reverse immediately with Andexanet alfa or 4F-PCC (50 U/kg)',
     options: [
       'Withhold reversal because PT and aPTT are normal',
@@ -314,7 +314,7 @@ export const RANDOM_LAB_CHALLENGES = [
     ],
     correct: 1,
     conceptTag: 'doac-reversal',
-    why: 'Normal PT/aPTT NEVER rules out apixaban! Reverse immediately and remember apixaban is protein-bound (not dialyzable).'
+    why: 'Normal PT/aPTT never rules out apixaban. Reverse immediately and remember apixaban is protein-bound (not dialyzable).'
   },
   {
     id: 'rl-10',
@@ -324,11 +324,11 @@ export const RANDOM_LAB_CHALLENGES = [
     options: [
       'Oral Vitamin K 2.5 mg alone',
       'Supratherapeutic Warfarin Bleed — 4-Factor PCC (35 U/kg) + Vitamin K 10 mg slow IV',
-      '4-Factor PCC alone WITHOUT Vitamin K',
+      '4-Factor PCC alone without Vitamin K',
       'Cryoprecipitate 10 units'
     ],
     correct: 1,
     conceptTag: 'pcc-vs-ffp-cryo',
-    why: 'Rapid low-volume reversal with 4F-PCC PLUS mandatory IV Vitamin K1 to prevent 6–12h Factor VII rebound.'
+    why: 'Rapid low-volume reversal with 4F-PCC plus mandatory IV Vitamin K1 to prevent 6–12h Factor VII rebound.'
   }
 ];

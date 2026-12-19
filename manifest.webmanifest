@@ -37,6 +37,13 @@
   ],
   "shortcuts": [
     {
+      "name": "Hemostasis, Step by Step",
+      "short_name": "Hemostasis",
+      "description": "Animated vessel walkthrough, cascade lenses, lab decoder, drug map and bedside cases",
+      "url": "./index.html#hemostasis",
+      "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
       "name": "Heparin Drips Lab",
       "short_name": "Heparin",
       "description": "7-lesson IV UFH bedside course, dosing & protamine calculators, and quick reference",
@@ -53,14 +60,14 @@
     {
       "name": "Active Recall Drill",
       "short_name": "Recall",
-      "description": "Spaced-repetition flashcards & difficult concepts queue",
+      "description": "Flashcards, cascade sprint and lab panels",
       "url": "./index.html#recall",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     },
     {
-      "name": "Coag Lab & Reversal",
-      "short_name": "Lab & Rx",
-      "description": "Decode PT/aPTT/mixing studies & acute reversal dosing",
+      "name": "Reference",
+      "short_name": "Reference",
+      "description": "Coagulation lab decoder and reversal reference",
       "url": "./index.html#lab",
       "icons": [{ "src": "./icons/icon-192.png", "sizes": "192x192" }]
     }

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hemostasis, step by step — HemeWard</title>
+<meta name="description" content="An interactive hemostasis tutor for hospital physicians. Step through an animated blood vessel from injury to platelet plug, fibrin clot, containment and fibrinolysis, explore the coagulation cascade with lab and drug lenses, decode PT, aPTT and platelet patterns, and work through bedside cases one at a time.">
+<link rel="icon" type="image/svg+xml" href="../icons/icon.svg">
+<script>
+/* Embedded in HemeWard: follow the app's theme before first paint */
+(function(){try{if(window.frameElement){document.documentElement.classList.add('embedded');var t=parent.document.documentElement.getAttribute('data-theme');if(t)document.documentElement.setAttribute('data-theme',t)}}catch(e){}})();
+</script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f1f5f9,#0b1220);--ink:light-dark(#0f172a,#f1f5f9);--mute:light-dark(#475569,#94a3b8);--accent:light-dark(#0284c7,#38bdf8);--accent-ink:light-dark(#ffffff,#061322);--red:light-dark(#dc2626,#f87171);--straw:light-dark(#d9a21b,#e8b93f);--blue:light-dark(#0284c7,#38bdf8);--line:light-dark(#cbd5e1,#243556);--soft:light-dark(#f8fafc,#15213a);--card:light-dark(#ffffff,#111a2e);--ok:light-dark(#059669,#34d399);--head:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;--body:var(--head)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 var(--body);overflow-x:clip}
+h1,h2,h3{font-family:var(--head);line-height:1.08;margin:0 0 .4em}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:750;letter-spacing:-.01em}h3{font-size:17px;font-weight:700}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+section{padding:36px 0;border-top:1px solid var(--line)}
+.lede{color:var(--mute);max-width:68ch;margin:0 0 24px}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}
+.embedded body{overflow:hidden}
+.backlink,.fulllink{display:inline-block;color:var(--accent);text-decoration:none;font-weight:600;font-size:14px}
+.fulllink{display:none;float:right}
+.embedded .backlink{display:none}.embedded .fulllink{display:inline-block}
+.embedded .wrap{padding:0 4px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{padding:22px 0 30px}
+.hero h1{font-size:clamp(24px,3vw,30px);font-weight:750;letter-spacing:-.01em;margin-top:6px}
+.hero p{color:var(--mute);margin:0 0 16px;max-width:70ch}
+.nav{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px}
+.nav a{flex:none;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-weight:600;font-size:13.5px}
+.nav a:hover{color:var(--ink);border-color:var(--mute)}
+.stage{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:0;overflow:hidden}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.viz{background:var(--soft);padding:12px;display:flex;flex-direction:column;gap:10px}
+#vessel{width:100%;height:auto;display:block;border-radius:12px}
+.panel{padding:22px 24px 20px;display:flex;flex-direction:column;gap:12px}
+.phase{font-weight:700;font-size:14px;color:var(--mute)}
+.phase b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:0}
+.panel h3{font-size:20px;margin:0}
+.panel ul{margin:0;padding-left:20px}.panel li{margin:4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:14px;padding:3px 10px;border-radius:99px;background:var(--soft);border:1px solid var(--line)}
+.box{border-left:3px solid var(--straw);background:var(--soft);padding:10px 14px;border-radius:0 10px 10px 0;font-size:16px}
+.box.blue{border-color:var(--blue)}
+.box b{display:block;font-size:14px;color:var(--mute);margin-bottom:2px}
+.ask{border:1px dashed var(--line);border-radius:12px;padding:10px 14px;font-size:16px}
+.ask button{margin-top:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 14px;min-height:40px;font-weight:600}
+.ask .ans{margin-top:8px;display:none}.ask.open .ans{display:block}.ask.open button{display:none}
+.steps{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px}
+.steps button{flex:none;scroll-snap-align:start;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;font-size:14px;min-height:44px;text-align:left;line-height:1.2}
+.steps button span{display:block;font-weight:700;font-size:12px;color:var(--mute)}
+.steps button[aria-current=true]{border-color:var(--accent);box-shadow:inset 0 -3px 0 var(--accent)}
+.ctrl{display:flex;gap:10px;align-items:center}
+.ctrl button{border:0;border-radius:8px;padding:9px 16px;min-height:42px;font-weight:700;background:var(--accent);color:var(--accent-ink)}
+.ctrl button.sec{background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.ctrl button:disabled{opacity:.4;cursor:default}
+.ctrl small{color:var(--mute);margin-left:auto}
+/* svg */
+.tissue{fill:light-dark(#f4d6cf,#2a141a)}.plasma{fill:light-dark(#fdf1ea,#21101a)}
+.wall{fill:light-dark(#e3a19d,#6b2b35)}.nuc{fill:light-dark(#b8565e,#a3485a)}
+.coll{fill:none;stroke:light-dark(#b0702b,#d59a52);stroke-width:3;stroke-linecap:round}
+.cell{fill:light-dark(#eebcb2,#4a2030);stroke:light-dark(#c98276,#7d3b4c)}
+.rbc{fill:light-dark(#c81d36,#d8344d);stroke:light-dark(#8c0f22,#ff7a8c);stroke-width:1}
+.plt{fill:var(--straw);stroke:light-dark(#b8891c,#fff0b8);stroke-width:1}
+.vwf{fill:none;stroke:light-dark(#7a4ab0,#b28ae6);stroke-width:2.5;stroke-linecap:round}
+.fg{stroke:light-dark(#1f63a8,#78b0ec);stroke-width:2.5}
+.fib{stroke:light-dark(#6d4512,#f0c578);stroke-width:2;stroke-linecap:round}
+.thr{fill:#e4572e;stroke:#fff;stroke-width:1}
+.tf{fill:#e4572e}
+.ctl{fill:light-dark(#1f63a833,#78b0ec33);stroke:var(--blue);stroke-dasharray:4 3}
+.arr{stroke:var(--ink);stroke-width:1.6;fill:none}
+.arrb{stroke:var(--blue);stroke-width:2;fill:none}
+.lbl{font:700 13px var(--body);fill:var(--ink);paint-order:stroke;stroke:light-dark(#fdf1ea,#21101a);stroke-width:4px;stroke-linejoin:round}
+.lbl.b{fill:var(--blue)}.lbl.r{fill:var(--red)}
+.g{opacity:0;transition:opacity .6s}.g.on{opacity:1}
+#topwall{transition:transform .8s}#topwall.con{transform:translateY(26px)}
+.g.lyse{opacity:.35}
+.flow ellipse{animation:flow 10s linear infinite}
+@keyframes flow{from{transform:translateX(-60px)}to{transform:translateX(860px)}}
+</style>
+<header class="hero" id="top">
+ <div class="wrap">
+  <a class="backlink" href="../index.html#hemostasis">&larr; Back to HemeWard</a><a class="fulllink" href="./index.html" target="_blank" rel="noopener">Open full screen &#8599;</a>
+  <nav class="nav scroll" aria-label="Sections">
+   <a href="#top">Step through</a><a href="#fail">Two ways to fail</a><a href="#drugs">Drug map</a><a href="#pearls">Pearls</a>
+  </nav>
+  <h1>Hemostasis, step by step</h1>
+  <p>Follow one small vessel from injury to a sealed, contained clot and back again. Each step ends with the bedside problem it explains. Use ← → to move between steps.</p>
+  <div class="stage" id="stepper" tabindex="0" aria-label="Hemostasis stepper, use left and right arrow keys">
+   <div class="viz">
+    <svg id="vessel" viewBox="0 0 800 380" role="img" aria-label="Diagram of a blood vessel at the current step"></svg>
+    <div class="steps" id="stepbar" role="tablist"></div>
+   </div>
+   <div class="panel" id="panel" aria-live="polite"></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+.fcard{border-radius:16px;padding:22px;border:1px solid var(--line)}
+.fcard{background:var(--card)}.fcard.p{border-top:3px solid var(--straw)}.fcard.s{border-top:3px solid var(--red)}
+.fcard dl{margin:0;display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:8px 12px;font-size:16px}
+.fcard dt{font-weight:700;color:var(--mute)}.fcard dd{margin:0}
+.timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:22px}
+.timeline div{padding:12px;border-radius:10px;font-size:14px;background:var(--card);border:1px solid var(--line);border-top-width:3px}
+.timeline b{display:block;font-family:var(--head);font-size:16px}
+@media(max-width:700px){.timeline{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="fail">
+ <div class="wrap">
+  <h2>Two ways to fail: platelet problem or factor problem</h2>
+  <p class="lede">Before ordering anything, the bleeding pattern tells you which half of the system broke. Primary hemostasis plugs the hole in seconds; secondary hemostasis makes it durable in minutes.</p>
+  <div class="two">
+   <div class="fcard p"><h3>Primary: platelets and vWF</h3><dl>
+    <dt>Where</dt><dd>Skin and mucosa: petechiae, purpura, epistaxis, gum bleeding, menorrhagia, GI oozing</dd>
+    <dt>When</dt><dd>Immediately after injury or a procedure</dd>
+    <dt>Typical causes</dt><dd>Thrombocytopenia, antiplatelet drugs, uremia, von Willebrand disease, acquired vWD (aortic stenosis, LVAD)</dd>
+    <dt>Labs</dt><dd>Platelet count; PT and aPTT usually normal (aPTT can be long in vWD if VIII is low)</dd>
+   </dl></div>
+   <div class="fcard s"><h3>Secondary: coagulation factors</h3><dl>
+    <dt>Where</dt><dd>Deep: joints, muscles, retroperitoneum, intracranial, surgical beds</dd>
+    <dt>When</dt><dd>Often delayed: the platelet plug forms, then falls apart hours later</dd>
+    <dt>Typical causes</dt><dd>Anticoagulants, liver disease, vitamin K deficiency, DIC, hemophilia, acquired VIII inhibitor</dd>
+    <dt>Labs</dt><dd>PT/INR, aPTT, fibrinogen; XIII deficiency and hyperfibrinolysis hide behind normal results</dd>
+   </dl></div>
+  </div>
+  <div class="timeline" aria-label="Timeline of hemostasis">
+   <div style="border-top-color:var(--straw)"><b>Seconds</b>Vasoconstriction, platelet adhesion</div>
+   <div style="border-top-color:var(--straw)"><b>1–3 minutes</b>Platelet activation and aggregation</div>
+   <div style="border-top-color:var(--red)"><b>3–10 minutes</b>Thrombin burst, fibrin mesh</div>
+   <div style="border-top-color:var(--accent)"><b>Hours to days</b>Containment, then fibrinolysis and repair</div>
+  </div>
+ </div>
+</section>
+
+<style>
+table{border-collapse:collapse;width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:14px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mute);background:var(--card)}
+td:first-child{font-weight:700}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap}
+.tag{background:var(--soft);border:1px solid var(--line);color:var(--mute)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 10px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-weight:700}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<section id="drugs">
+ <div class="wrap">
+  <h2>Drug map: every antithrombotic hits one of the steps</h2>
+  <p class="lede">Read each drug as "which step does it break?" and its monitoring and reversal follow from that.</p>
+  <table class="stack"><thead><tr><th>Drug</th><th>Target</th><th>Step</th><th>Monitor</th><th>Reversal and notes</th></tr></thead><tbody id="drugrows"></tbody></table>
+ </div>
+</section>
+
+<style>
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}
+.pearl{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;font-size:14.5px}
+.pearl b{display:block;font-size:15px;margin-bottom:4px}
+.foot{margin-top:24px;font-size:13px;color:var(--mute);max-width:80ch}
+</style>
+<section id="pearls">
+ <div class="wrap">
+  <h2>Pearls worth keeping</h2>
+  <div class="pgrid" id="pgrid"></div>
+  <p class="foot">For learning. Doses and thresholds summarize common guidance (CHEST, ASH, AGA/AASLD, ACC, BSH); check your hospital's reversal and transfusion protocols before acting. Cases for this material are in the Cases tab; the cascade with test and drug lenses is in Backbone.</p>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let state={step:0};
+try{Object.assign(state,JSON.parse(localStorage.getItem('hemo-v1')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('hemo-v1',JSON.stringify(state))}catch(e){}};
+
+/* ---------- embedding in HemeWard ---------- */
+/* When this page runs inside the HemeWard tab, the iframe is sized to its content,
+   so scrolling happens in the parent page. */
+const host=(()=>{try{return window.frameElement&&parent.document?parent:null}catch(e){return null}})();
+function scrollToEl(el){
+ if(!el)return;
+ if(host){
+  const bar=host.document.querySelector('.topbar');
+  const off=(bar?bar.offsetHeight:0)+8;
+  const top=window.frameElement.getBoundingClientRect().top+el.getBoundingClientRect().top+host.scrollY-off;
+  host.scrollTo({top,behavior:'smooth'});
+ }else el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+document.querySelector('.nav').addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();scrollToEl(document.querySelector(a.getAttribute('href')))});
+if(host){
+ const syncTheme=()=>{const t=host.document.documentElement.getAttribute('data-theme');if(t)document.documentElement.setAttribute('data-theme',t)};
+ syncTheme();
+ new MutationObserver(syncTheme).observe(host.document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+}
+
+/* ---------- stepper ---------- */
+const PH={p:['Primary hemostasis','var(--straw)'],s:['Secondary hemostasis (coagulation)','var(--red)'],c:['Control and repair','var(--blue)'],b:['Baseline','var(--mute)']};
+const STEPS=[
+{n:'Healthy',ph:'b',t:'A healthy vessel is actively anticoagulant',
+ what:['Clotting factors circulate ready to go. What keeps blood fluid is the endothelium, which works against clotting all the time.','Nitric oxide and prostacyclin (PGI₂) keep platelets quiet. Heparan sulfate on the surface binds antithrombin. Thrombomodulin waits to turn thrombin into an anticoagulant. TFPI restrains tissue factor, and tPA is ready for lysis.','Tissue factor, the main trigger, sits outside the vessel, separated from blood.'],
+ pl:['NO','PGI₂','heparan sulfate + antithrombin','thrombomodulin','TFPI','tPA'],
+ bed:'When the endothelium is injured, as in sepsis, vasculitis, TTP or HIT, it turns procoagulant. That is why a septic patient can clot and bleed at the same time.',
+ hit:'Heparin borrows the endothelial trick: it acts like heparan sulfate to speed antithrombin about 1000-fold.',
+ q:'If every clotting factor is in the plasma, why does blood in a healthy vessel stay liquid?',a:'The trigger (tissue factor) is kept behind the endothelium, and the endothelium blocks platelets (NO, PGI₂) and thrombin (antithrombin on heparan sulfate, thrombomodulin). Clotting needs the trigger to be exposed and activation to stay local.'},
+{n:'Injury',ph:'p',t:'Injury: collagen and tissue factor are exposed, the vessel constricts',
+ what:['A break in the endothelium exposes subendothelial collagen and the tissue-factor-bearing cells beneath it.','Neural reflexes and endothelin cause brief vasoconstriction. This slows flow for seconds. It does not stop bleeding by itself.'],
+ pl:['collagen','tissue factor','endothelin'],
+ bed:'In a capillary or venipuncture site, constriction plus a platelet plug is enough. Arteries under pressure need the whole system.',
+ hit:'Vessel-wall disease (scurvy, Ehlers–Danlos, AL amyloid, chronic steroids) causes bruising with completely normal labs.',
+ q:'A malnourished patient who drinks heavily has perifollicular hemorrhages and bleeding gums. Platelets, PT and aPTT are normal. What is the defect?',a:'Scurvy. Vitamin C is needed to hydroxylate collagen, so the vessel wall is fragile. The labs are normal because platelets and factors are fine.'},
+{n:'Adhesion',ph:'p',t:'Adhesion: von Willebrand factor tethers platelets',
+ what:['vWF from plasma and the vessel wall sticks to exposed collagen and unfolds under high shear.','Platelet GPIb–IX–V grabs the unfolded vWF and tethers the platelet. GPVI and α2β1 then bind collagen directly for firm attachment.','vWF also carries factor VIII in plasma and protects it from clearance.'],
+ pl:['vWF','GPIb–IX–V','GPVI','α2β1','collagen'],
+ bed:'Von Willebrand disease is the most common inherited bleeding disorder (mucosal bleeding). Acquired vWD appears with aortic stenosis (Heyde syndrome) and LVADs. Uremic toxins weaken the GPIb–vWF link, which is why DDAVP helps uremic bleeding.',
+ hit:'DDAVP releases vWF and VIII from endothelial Weibel–Palade bodies. Bernard–Soulier syndrome is missing GPIb.',
+ q:'An 82-year-old with severe aortic stenosis has recurrent bleeding from GI angiodysplasia. How are these connected?',a:'High shear across the valve unfolds vWF, and ADAMTS13 cleaves the largest multimers, which are the most hemostatically active. The result is acquired type 2A vWD. Bleeding often improves after valve replacement (TAVR or surgery).'},
+{n:'Activation',ph:'p',t:'Activation: platelets change shape and call for help',
+ what:['Adherent platelets change from discs to spiky spheres with much more surface.','They release dense granules (ADP, serotonin, Ca²⁺) and α-granules (vWF, fibrinogen, factor V, PF4), and make thromboxane A₂ via COX-1.','ADP (via P2Y12) and TXA₂ recruit passing platelets. The activated membrane flips phosphatidylserine outward. That negatively charged surface becomes the workbench for coagulation in step 7.'],
+ pl:['ADP → P2Y12','TXA₂ (COX-1)','PF4','phosphatidylserine'],
+ bed:'How long you hold an antiplatelet drug before a procedure follows platelet lifespan, not drug half-life. Transfused platelets can overcome aspirin, but less so ticagrelor that is still circulating.',
+ hit:'Aspirin acetylates COX-1 irreversibly. Clopidogrel and prasugrel block P2Y12 irreversibly; ticagrelor blocks it reversibly. NSAIDs inhibit COX-1 reversibly.',
+ q:'Aspirin is cleared from plasma within hours. Why does its effect last about a week?',a:'Platelets have no nucleus and cannot make new COX-1. The effect ends only as new platelets replace the old (about 10% a day over a 7–10 day lifespan).'},
+{n:'Aggregation',ph:'p',t:'Aggregation: fibrinogen bridges build the platelet plug',
+ what:['Signals inside the platelet switch GPIIb/IIIa (αIIbβ3) into its high-affinity form.','Fibrinogen (and vWF at high shear) bridges GPIIb/IIIa on neighboring platelets, forming a loose platelet plug.','The plug is unstable. Without fibrin it washes away.'],
+ pl:['GPIIb/IIIa','fibrinogen','vWF'],
+ bed:'A platelet plug alone is enough for capillaries. When it fails you see petechiae, purpura and mucosal bleeding that starts right after injury.',
+ hit:'GPIIb/IIIa inhibitors (eptifibatide, tirofiban) block this step and can cause sudden, profound thrombocytopenia. Glanzmann thrombasthenia is missing the receptor.',
+ q:'Why does thrombocytopenia cause petechiae while hemophilia causes hemarthrosis?',a:'Platelets seal tiny vessels instantly, so their failure shows in skin and mucosa. Coagulation factors make durable fibrin for larger vessels under mechanical load, so their failure shows as deep bleeding, often delayed after the first plug breaks down.'},
+{n:'Initiation',ph:'s',t:'Initiation: tissue factor and VIIa make a trace of thrombin',
+ what:['Tissue factor on subendothelial fibroblasts binds factor VIIa (about 1% of factor VII circulates already activated).','TF–VIIa activates factor X to Xa and factor IX to IXa.','On the TF-bearing cell, Xa with Va makes a small amount of thrombin. TFPI soon shuts down TF–VIIa–Xa, so initiation alone cannot make a clot.'],
+ pl:['tissue factor','VIIa','Xa','IXa','TFPI'],
+ bed:'This is what the PT measures: add tissue factor (thromboplastin) to plasma and time the first fibrin. Factor VII has the shortest half-life (4–6 h), so the INR rises first with warfarin, vitamin K deficiency and early liver failure.',
+ hit:'Recombinant VIIa bypasses upstream defects. Tissue factor on monocytes and tumor cells drives DIC and cancer-associated thrombosis.',
+ q:'A patient is NPO on day 4 of piperacillin–tazobactam. INR has gone from 1.0 to 1.8 and aPTT is normal. Why is the INR the first thing to move?',a:'No dietary vitamin K, and antibiotics reduce gut bacterial menaquinone. Vitamin K-dependent factors fall in order of half-life, and VII (4–6 h) falls first. VII is in the PT pathway only, so the INR rises before the aPTT.'},
+{n:'Amplification',ph:'s',t:'Amplification: thrombin primes the platelet surface',
+ what:['The trace of thrombin is a signal rather than the clot itself.','It activates platelets strongly through PAR-1 and PAR-4, converts V to Va, frees VIII from vWF and activates it to VIIIa, and activates XI to XIa (which makes more IXa).','Activated platelets are now coated with the cofactors needed for the burst.'],
+ pl:['thrombin','PAR-1/4','Va','VIIIa','XIa'],
+ bed:'Factor XI deficiency bleeds mainly after trauma or surgery in tissues with high fibrinolysis (mouth, nose, urinary tract). Factor XII is absent from this step, so XII deficiency prolongs the aPTT without bleeding.',
+ hit:'Factor XI inhibitors are being studied as anticoagulants that may cause less bleeding. Vorapaxar blocks PAR-1.',
+ q:'A 60-year-old has an aPTT of 72 s before surgery. He had a tonsillectomy and a hernia repair with no bleeding. A mixing study corrects. Most likely?',a:'Factor XII (or prekallikrein) deficiency. The contact factors matter in the tube, not in the body. Correction on mixing points to a deficiency rather than an inhibitor, and the history says this is not a bleeding problem.'},
+{n:'Propagation',ph:'s',t:'Propagation: the thrombin burst on activated platelets',
+ what:['On the phosphatidylserine surface of activated platelets, with Ca²⁺:','Tenase (IXa + VIIIa) produces large amounts of Xa.','Prothrombinase (Xa + Va) converts prothrombin to thrombin about 300,000 times faster than Xa alone. Most of the thrombin made in hemostasis forms in this burst, after fibrin first appears.'],
+ pl:['tenase IXa·VIIIa','prothrombinase Xa·Va','Ca²⁺','phosphatidylserine'],
+ bed:'In hemophilia A (VIII) and B (IX), initiation works but propagation fails, so the clot is fragile and rebleeds into joints and muscle. Calcium is needed for both complexes: citrate in blood products drops ionized calcium during massive transfusion.',
+ hit:'Oral Xa inhibitors block free and prothrombinase-bound Xa. Heparin with antithrombin inactivates Xa and thrombin.',
+ q:'Why do massive transfusion protocols include calcium?',a:'Citrate in stored products binds calcium. Vitamin K-dependent factors use Ca²⁺ to dock onto the phosphatidylserine surface, so low ionized calcium cripples tenase and prothrombinase. Many protocols aim for ionized Ca above about 1.1 mmol/L.'},
+{n:'Fibrin',ph:'s',t:'Fibrin: thrombin turns fibrinogen into a cross-linked mesh',
+ what:['Thrombin cleaves fibrinopeptides A and B from fibrinogen. Fibrin monomers polymerize into strands that weave through the platelet plug and trap red cells.','Thrombin activates factor XIII. XIIIa cross-links fibrin covalently, which makes the clot mechanically stable.','Thrombin also activates TAFI, which protects the clot from lysis, and platelets contract to retract the clot.'],
+ pl:['fibrinogen','fibrin','XIIIa','TAFI'],
+ bed:'With fibrinogen below about 100–150 mg/dL, clots form weakly. PT and aPTT stop the clock at the first fibrin strand, so they never test XIII. XIII deficiency gives delayed bleeding with normal screening labs.',
+ hit:'Cryoprecipitate replaces fibrinogen, VIII, vWF and XIII. The thrombin time tests fibrinogen-to-fibrin directly and is prolonged by heparin, dabigatran and low or abnormal fibrinogen.',
+ q:'What has to happen for a D-dimer to be positive?',a:'Fibrin must be formed and cross-linked by XIIIa, and then broken down by plasmin. A positive D-dimer shows that both clotting and lysis happened somewhere, but not where or why.'},
+{n:'Containment',ph:'c',t:'Containment: natural anticoagulants keep the clot local',
+ what:['Antithrombin, boosted by heparan sulfate on intact endothelium, inactivates thrombin, Xa, IXa and XIa.','Thrombin that drifts onto healthy endothelium binds thrombomodulin and changes job: it activates protein C. Activated protein C with protein S destroys Va and VIIIa.','TFPI shuts down TF–VIIa–Xa. The clot stays at the injury.'],
+ pl:['antithrombin','thrombomodulin','activated protein C','protein S','TFPI'],
+ bed:'Factor V Leiden (Va resistant to APC) is the most common inherited thrombophilia. Antithrombin deficiency causes heparin resistance (also seen in nephrotic syndrome, ECMO and DIC). Protein C has a short half-life (about 8 h), so early warfarin is briefly prothrombotic.',
+ hit:'Heparins work entirely through antithrombin. Thrombophilia tests drawn during an acute clot or on anticoagulants are often misleading.',
+ q:'Why overlap heparin with warfarin for at least 5 days and until the INR is ≥2 for 24 hours?',a:'The INR rises early because VII falls fast. Prothrombin (half-life 60–72 h) and X fall slowly, while protein C drops early. The real antithrombotic effect lags the INR, and in the gap the patient can be relatively hypercoagulable.'},
+{n:'Lysis',ph:'c',t:'Fibrinolysis: plasmin removes the clot',
+ what:['Endothelium releases tPA. tPA and plasminogen both bind fibrin, so plasmin forms right on the clot.','Plasmin cleaves fibrin into degradation products, including D-dimer.','Brakes: PAI-1 inhibits tPA, α2-antiplasmin inhibits free plasmin, and TAFI trims plasminogen binding sites.'],
+ pl:['tPA','plasminogen → plasmin','D-dimer','PAI-1','α2-antiplasmin'],
+ bed:'D-dimer is sensitive but not specific: it is raised after surgery and with infection, cancer, pregnancy and age. Use it to rule out VTE when pretest probability is low (age-adjusted cutoff: age × 10 µg/L FEU over 50).',
+ hit:'Tranexamic acid blocks plasminogen\'s lysine-binding sites. It helps in trauma (CRASH-2, within 3 h), postpartum hemorrhage and mucosal or dental bleeding, but not in GI bleeding (HALT-IT: no mortality benefit, more VTE). Alteplase and tenecteplase drive this step on purpose.',
+ q:'Why is TXA routinely given for dental extractions in hemophilia?',a:'Saliva and oral mucosa have high fibrinolytic activity. The weak clot that forms in hemophilia is broken down quickly; TXA protects it.'}
+];
+
+const G=(a,b,h,id='')=>`<g class="g" data-a="${a}" data-b="${b}" ${id?`id="${id}"`:''}>${h}</g>`;
+const star=(x,y,r=12)=>{let p=[];for(let i=0;i<16;i++){const t=i*Math.PI/8,rr=i%2?r*.58:r;p.push((x+rr*Math.cos(t)).toFixed(1)+','+(y+rr*.8*Math.sin(t)).toFixed(1))}return `<polygon class="plt" points="${p.join(' ')}"/>`};
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function buildStepper(){
+ const nuc=(x0,x1,y)=>{let s='';for(let x=x0+25;x<x1;x+=55)s+=`<ellipse class="nuc" cx="${x}" cy="${y}" rx="16" ry="4.5"/>`;return s};
+ const flow=[[110,0],[140,-2.5],[95,-4],[160,-5.5],[125,-7],[150,-8.5],[105,-1.3]].map(([y,d])=>`<ellipse class="rbc" cx="0" cy="${y}" rx="13" ry="6" style="animation-delay:${d}s"/>`).join('');
+ const coll=[0,1,2,3,4,5].map(i=>`<path class="coll" d="M${340+i*24} 258 q7 9 0 18 q-7 9 0 18"/>`).join('');
+ const vwf=[[348,'M348 256 q-8 -14 2 -26 q8 -10 -2 -24'],[382,'M384 256 q8 -14 -2 -28 q-8 -12 3 -26'],[418,'M418 256 q-6 -12 4 -24 q8 -12 -2 -22'],[452,'M452 256 q8 -12 -2 -24 q-8 -10 4 -22']].map(v=>`<path class="vwf" d="${v[1]}"/>`).join('');
+ const act=[[350,242],[385,238],[420,238],[455,242],[402,222]];
+ const agg=[[364,214],[400,204],[438,214],[474,232],[330,236],[382,190],[420,188]];
+ const bridges=[[350,242,364,214],[385,238,400,204],[420,238,438,214],[455,242,474,232],[400,204,382,190],[400,204,420,188],[350,242,330,236]].map(b=>`<line class="fg" x1="${b[0]}" y1="${b[1]}" x2="${b[2]}" y2="${b[3]}"/>`).join('');
+ seed=7;let fib='';for(let i=0;i<20;i++){const x1=318+rnd()*175,y1=172+rnd()*80,x2=318+rnd()*175,y2=172+rnd()*80;fib+=`<line class="fib" x1="${x1.toFixed(0)}" y1="${y1.toFixed(0)}" x2="${x2.toFixed(0)}" y2="${y2.toFixed(0)}"/>`}
+ seed=11;let burst='';for(let i=0;i<14;i++){burst+=`<circle class="thr" cx="${(330+rnd()*150).toFixed(0)}" cy="${(180+rnd()*70).toFixed(0)}" r="4.5"/>`}
+ const trapped=[[352,216],[442,226],[396,244],[466,206],[330,200]].map(p=>`<ellipse class="rbc" cx="${p[0]}" cy="${p[1]}" rx="10" ry="5"/>`).join('');
+ const dd=[[540,196],[585,186],[630,200],[675,190]].map(p=>`<circle class="thr" style="fill:#6d4512" cx="${p[0]}" cy="${p[1]}" r="3.5"/><circle class="thr" style="fill:#6d4512" cx="${p[0]+8}" cy="${p[1]}" r="3.5"/>`).join('');
+ $('vessel').innerHTML=`<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+ <rect class="tissue" width="800" height="380"/>
+ <rect class="plasma" x="0" y="56" width="800" height="198"/>
+ <g class="flow">${flow}</g>
+ <g id="topwall"><rect class="wall" x="0" y="30" width="800" height="26"/>${nuc(0,800,43)}</g>
+ <rect class="wall" x="0" y="252" width="330" height="26"/>${nuc(0,330,265)}
+ <rect class="wall" x="470" y="252" width="330" height="26"/>${nuc(470,800,265)}
+ ${G(0,0,`<rect class="wall" x="330" y="252" width="140" height="26"/>${nuc(330,470,265)}
+   <text class="lbl b" x="400" y="84" text-anchor="middle">NO · PGI₂ · heparan sulfate + AT · thrombomodulin · TFPI</text>
+   <text class="lbl b" x="400" y="236" text-anchor="middle">intact endothelium: anticoagulant surface</text>
+   <text class="lbl" x="400" y="345" text-anchor="middle">tissue factor kept outside the vessel</text>`)}
+ <ellipse class="cell" cx="400" cy="336" rx="80" ry="18"/><ellipse class="nuc" cx="400" cy="336" rx="22" ry="6"/>
+ ${G(1,10,coll+`<text class="lbl" x="500" y="296">collagen</text>`)}
+ ${G(1,1,`<text class="lbl r" x="400" y="246" text-anchor="middle">injury</text>`)}
+ ${G(1,3,`<path class="arr" style="color:var(--ink)" marker-end="url(#ah)" d="M180 66 v26"/><path class="arr" style="color:var(--ink)" marker-end="url(#ah)" d="M620 66 v26"/><text class="lbl" x="400" y="104" text-anchor="middle">vasoconstriction (neural reflex, endothelin)</text>`)}
+ ${G(2,10,vwf)}
+ ${G(2,3,`<text class="lbl" x="300" y="212" text-anchor="end">vWF</text>`)}
+ ${G(2,2,act.slice(0,4).map(p=>`<ellipse class="plt" cx="${p[0]}" cy="${p[1]-14}" rx="14" ry="5.5"/>`).join('')+`<text class="lbl" x="500" y="222">platelet GPIb grabs vWF</text>`)}
+ ${G(3,10,act.map(p=>star(p[0],p[1])).join(''))}
+ ${G(3,3,`${[[372,214],[432,212],[410,200],[360,226],[446,226],[392,206]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="2.6" fill="#7a4ab0"/>`).join('')}<text class="lbl" x="490" y="206">ADP · TXA₂ · serotonin</text><text class="lbl" x="490" y="224">shape change, PS flips out</text>`)}
+ ${G(4,10,agg.map(p=>star(p[0],p[1])).join(''))}
+ ${G(4,7,bridges)}
+ ${G(4,4,`<text class="lbl b" x="505" y="182">fibrinogen bridges</text><text class="lbl b" x="505" y="200">via GPIIb/IIIa</text>`)}
+ ${G(5,10,[[356,324],[400,318],[444,324]].map(p=>`<path class="tf" d="M${p[0]} ${p[1]} l6 -10 l6 10z"/>`).join(''))}
+ ${G(5,6,`<circle class="thr" cx="386" cy="282" r="5"/><circle class="thr" cx="424" cy="286" r="5"/>`)}
+ ${G(5,5,`<text class="lbl" x="490" y="330">TF + VIIa → Xa, IXa</text><text class="lbl r" x="490" y="350">trace thrombin (IIa)</text>`)}
+ ${G(6,6,`<path class="arr" style="color:#e4572e;stroke:#e4572e" marker-end="url(#ah)" d="M386 276 L370 226"/><path class="arr" style="color:#e4572e;stroke:#e4572e" marker-end="url(#ah)" d="M424 280 L440 226"/><text class="lbl" x="400" y="136" text-anchor="middle">thrombin: activates platelets (PAR-1)</text><text class="lbl" x="400" y="156" text-anchor="middle">V → Va · VIII → VIIIa · XI → XIa</text>`)}
+ ${G(7,7,burst+`<text class="lbl" x="400" y="132" text-anchor="middle">tenase (IXa·VIIIa) + prothrombinase (Xa·Va)</text><text class="lbl r" x="400" y="152" text-anchor="middle">thrombin burst on the platelet surface</text>`)}
+ ${G(8,10,fib+trapped,'fibrin')}
+ ${G(8,8,`<text class="lbl" x="505" y="176">fibrin mesh</text><text class="lbl" x="505" y="194">cross-linked by XIIIa</text>`)}
+ ${G(9,9,`<rect class="ctl" x="150" y="222" width="170" height="30" rx="6"/><rect class="ctl" x="490" y="222" width="170" height="30" rx="6"/>
+   <text class="lbl b" x="235" y="214" text-anchor="middle">AT on heparan sulfate</text><text class="lbl b" x="575" y="214" text-anchor="middle">thrombomodulin → APC + PS</text>
+   <text class="lbl b" x="235" y="80" text-anchor="middle">TFPI</text><text class="lbl b" x="400" y="120" text-anchor="middle">clot stays at the injury</text>`)}
+ ${G(10,10,`<path class="arrb" style="color:var(--blue)" marker-end="url(#ah)" d="M240 246 L316 220"/><path class="arrb" style="color:var(--blue)" marker-end="url(#ah)" d="M560 246 L496 222"/>
+   <text class="lbl b" x="200" y="240" text-anchor="middle">tPA</text><text class="lbl b" x="600" y="240" text-anchor="middle">tPA</text>
+   <text class="lbl b" x="400" y="126" text-anchor="middle">plasminogen → plasmin on fibrin</text>${dd}<text class="lbl" x="610" y="170" text-anchor="middle">D-dimer fragments</text>`)}
+ `;
+ $('stepbar').innerHTML=STEPS.map((s,i)=>`<button role="tab" data-i="${i}"><span>${i}</span>${s.n}</button>`).join('');
+ $('stepbar').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+ $('stepper').addEventListener('keydown',e=>{if(e.target.closest('button')&&e.target.closest('.ask'))return;if(e.key==='ArrowRight'){go(state.step+1);e.preventDefault()}if(e.key==='ArrowLeft'){go(state.step-1);e.preventDefault()}});
+}
+function go(i){state.step=Math.max(0,Math.min(STEPS.length-1,i));renderStep();save()}
+/* Scroll only the step bar sideways, never the page */
+function revealStepButton(b){const bar=$('stepbar');const l=b.offsetLeft-bar.offsetLeft,r=l+b.offsetWidth;if(l<bar.scrollLeft)bar.scrollLeft=l;else if(r>bar.scrollLeft+bar.clientWidth)bar.scrollLeft=r-bar.clientWidth}
+function renderStep(){
+ const k=state.step,s=STEPS[k];
+ document.querySelectorAll('#vessel .g').forEach(g=>{g.classList.toggle('on',k>=+g.dataset.a&&k<=+g.dataset.b)});
+ $('topwall').classList.toggle('con',k>=1&&k<=3);
+ $('fibrin').classList.toggle('lyse',k===10);
+ document.querySelectorAll('#stepbar button').forEach(b=>{const on=+b.dataset.i===k;b.setAttribute('aria-current',on);if(on)revealStepButton(b)});
+ const ph=PH[s.ph];
+ $('panel').innerHTML=`<div class="phase"><b style="background:${ph[1]}"></b>Step ${k} of ${STEPS.length-1} · ${ph[0]}</div>
+ <h3>${s.t}</h3><ul>${s.what.map(w=>`<li>${w}</li>`).join('')}</ul>
+ <div class="chips">${s.pl.map(p=>`<span class="chip">${p}</span>`).join('')}</div>
+ <div class="box"><b>At the bedside</b>${s.bed}</div>
+ <div class="box blue"><b>Drugs and diseases that hit this step</b>${s.hit}</div>
+ <div class="ask"><strong>Ask yourself:</strong> ${s.q}<button type="button">Show answer</button><div class="ans">${s.a}</div></div>
+ <div class="ctrl"><button class="sec" id="prev" ${k?'':'disabled'}>Back</button><button id="next" ${k<STEPS.length-1?'':'disabled'}>Next step</button></div>`;
+ $('panel').querySelector('.ask button').onclick=e=>e.target.parentElement.classList.add('open');
+ $('prev').onclick=()=>go(k-1);$('next').onclick=()=>go(k+1);
+}
+
+/* ---------- drugs ---------- */
+const DR=[
+ ['Aspirin','COX-1, irreversible (no TXA₂)','p',3,'None routinely','Effect lasts the platelet lifespan (7–10 d). For critical bleeding, platelet transfusion can restore function.'],
+ ['Clopidogrel, prasugrel','P2Y12, irreversible','p',3,'None routinely','Hold 5 d (clopidogrel) or 7 d (prasugrel) before elective surgery. Transfused platelets partly restore function.'],
+ ['Ticagrelor','P2Y12, reversible','p',3,'None routinely','Hold 3–5 d. Circulating drug also inhibits transfused platelets.'],
+ ['Eptifibatide, tirofiban','GPIIb/IIIa','p',4,'Platelet count','Short-acting: stop the infusion. Watch for abrupt thrombocytopenia.'],
+ ['Unfractionated heparin','Antithrombin → IIa and Xa','c',9,'aPTT or anti-Xa (0.3–0.7)','Protamine 1 mg per 100 units given in the past 2–3 h (max 50 mg).'],
+ ['Enoxaparin','Antithrombin → Xa > IIa','c',9,'Anti-Xa in CKD, obesity, pregnancy','Protamine reverses only about 60% of anti-Xa activity. Accumulates when CrCl < 30.'],
+ ['Fondaparinux','Antithrombin → Xa only','c',9,'Drug-calibrated anti-Xa','No antidote; half-life 17–21 h, renal. Usable in HIT.'],
+ ['Warfarin','VKORC1 → II, VII, IX, X, C, S','s',5,'INR','Vitamin K (oral for non-urgent, 10 mg IV for bleeding) plus 4F-PCC for major bleeding.'],
+ ['Apixaban, rivaroxaban, edoxaban','Factor Xa, direct','s',7,'Drug-calibrated anti-Xa; PT unreliable','Andexanet alfa or 4F-PCC for life-threatening bleeding, per local protocol.'],
+ ['Dabigatran','Thrombin, direct','s',8,'TT (very sensitive), dTT, aPTT','Idarucizumab; also removable by dialysis.'],
+ ['Argatroban','Thrombin, direct','s',8,'aPTT','Hepatic clearance (good in renal failure). Raises the INR, which complicates warfarin transition.'],
+ ['Bivalirudin','Thrombin, direct','s',8,'aPTT','Renal clearance, half-life about 25 min.'],
+ ['Alteplase, tenecteplase','Plasminogen → plasmin','c',10,'Fibrinogen if bleeding','Cryoprecipitate to fibrinogen above about 150 mg/dL, plus TXA.'],
+ ['Tranexamic acid','Blocks plasminogen lysine-binding sites','c',10,'None','Renally dosed. Avoid in upper-tract hematuria (ureteral clots); caution with active thrombosis.'],
+ ['Desmopressin (DDAVP)','Releases vWF and VIII','p',2,'Sodium','0.3 mcg/kg IV for uremic bleeding or mild vWD/hemophilia A. Tachyphylaxis after 2–3 doses; fluid restrict.']
+];
+function renderDrugs(){
+ const ph={p:'Primary',s:'Coagulation',c:'Control/lysis'};
+ $('drugrows').innerHTML=DR.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td><span class="tag ${r[2]}">${ph[r[2]]} · step ${r[3]}</span></td><td>${r[4]}</td><td>${r[5]}</td></tr>`).join('');
+}
+
+const PEARLS=[
+ ['PT and aPTT test plasma, not clots','No platelets, no endothelium. They time the first fibrin strand, which is about 5% of the thrombin a real clot makes.'],
+ ['Two factors split the big three','Factor V: low in liver disease, normal in vitamin K deficiency. Factor VIII: high in liver disease, low in DIC.'],
+ ['Long aPTT, no bleeding','Think factor XII deficiency (harmless) or lupus anticoagulant (clots).'],
+ ['Check the draw site','A sample from a heparinized line gives a spuriously long aPTT and a very long thrombin time. Repeat peripherally.'],
+ ['Is the low count real?','EDTA clumping causes pseudothrombocytopenia. Repeat in a citrate tube and look at the smear.'],
+ ['Read the bleeding pattern','Mucosal and immediate: platelets or vWF. Deep and delayed: factors, XIII or hyperfibrinolysis.'],
+ ['Warfarin starts out prothrombotic','Protein C (half-life about 8 h) falls before prothrombin (60–72 h). That is why overlap matters and why warfarin waits in HIT.'],
+ ['Low platelets plus clots is a red flag','HIT, TTP, APS, DIC, PNH. Avoid reflex platelet transfusion in HIT and TTP.']
+];
+$('pgrid').innerHTML=PEARLS.map(p=>`<div class="pearl"><b>${p[0]}</b>${p[1]}</div>`).join('');
+
+buildStepper();
+renderStep();renderDrugs();
+}
+</script>
+</body>
+</html>

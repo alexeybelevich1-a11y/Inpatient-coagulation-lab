@@ -1,5 +1,5 @@
-import { BACKBONE_VIDEOS, BACKBONE_SVG_NODES, BACKBONE_SHEET_ITEMS, GUIDED_BACKBONE_STEPS } from './data/backbone.js';
-import { CASCADE_FACTORS, AUXILIARY_FACTORS, CONCEPT_LABELS } from './data/factors.js';
+import { BACKBONE_SVG_NODES, BACKBONE_SHEET_ITEMS, GUIDED_BACKBONE_STEPS } from './data/backbone.js';
+import { CASCADE_FACTORS, AUXILIARY_FACTORS, CONCEPT_LABELS, MNEMONICS } from './data/factors.js';
 
 function esc(str) {
   return String(str ?? '')
@@ -9,8 +9,29 @@ function esc(str) {
     .replace(/"/g, '&quot;');
 }
 
+// Test / drug / disease lenses: which nodes a lab measures or a drug or state hits
+export const BACKBONE_LENSES = {
+  pt: { label: 'PT/INR', nodes: ['bb-tf', 'bb-f7', 'bb-f10', 'bb-f5', 'bb-f2', 'bb-f2a', 'bb-f1', 'bb-f1a'],
+    text: 'Tissue factor is added to plasma. Sensitive to VII, X, V, II and fibrinogen. The INR was standardized for warfarin; it does not predict bleeding in liver disease and is unreliable for DOACs.' },
+  aptt: { label: 'aPTT', nodes: ['bb-f12', 'bb-f11', 'bb-f9', 'bb-f8', 'bb-f10', 'bb-f5', 'bb-f2', 'bb-f2a', 'bb-f1', 'bb-f1a'],
+    text: 'A contact activator plus phospholipid. Sensitive to XII, XI, IX, VIII, then the common pathway. Prolonged by unfractionated heparin, lupus anticoagulant and direct thrombin inhibitors.' },
+  ufh: { label: 'Heparin', nodes: ['bb-f2a', 'bb-f10', 'bb-f9', 'bb-f11'],
+    text: 'Works through antithrombin; long chains bridge AT to thrombin, so IIa and Xa are inhibited about equally. Monitor aPTT or anti-Xa. Fully reversed by protamine.' },
+  lmwh: { label: 'Enoxaparin / fondaparinux', nodes: ['bb-f10'],
+    text: 'Short chains: mostly anti-Xa via antithrombin. Renally cleared. Protamine reverses only about 60% of enoxaparin and none of fondaparinux.' },
+  xa: { label: 'Apixaban etc.', nodes: ['bb-f10'],
+    text: 'Bind Xa directly, including Xa in prothrombinase. PT may be normal on apixaban; a drug-calibrated anti-Xa level shows what is on board.' },
+  dti: { label: 'Thrombin inhibitors', nodes: ['bb-f2a'],
+    text: 'Dabigatran, argatroban, bivalirudin. aPTT prolongs; thrombin time is very sensitive. Argatroban falsely raises the INR during warfarin transition.' },
+  liver: { label: 'Cirrhosis', nodes: ['bb-f11', 'bb-f9', 'bb-f7', 'bb-f10', 'bb-f5', 'bb-f2', 'bb-f1'],
+    text: 'Highlighted factors fall, but so do antithrombin and protein C, while VIII and vWF rise. Hemostasis is rebalanced but fragile; the INR shows only the procoagulant side.' },
+  dic: { label: 'DIC', nodes: ['bb-f1', 'bb-f5', 'bb-f8', 'bb-f2', 'bb-f10', 'bb-plt'],
+    text: 'Systemic tissue factor makes thrombin everywhere, consuming fibrinogen, V, VIII, platelets and natural anticoagulants. Unlike cirrhosis, VIII is low.' }
+};
+
 function nodeMatchesOverlay(node, overlay) {
   if (!overlay || overlay === 'all') return true;
+  if (BACKBONE_LENSES[overlay]) return BACKBONE_LENSES[overlay].nodes.includes(node.id);
   if (overlay === 'burst') return Boolean(node.burstOrigin || node.burstTarget || node.id === 'bb-f13');
   if (overlay === 'vitk') return Boolean(node.vitk);
   if (overlay === 'cryo') return Boolean(node.cryo);
@@ -182,93 +203,8 @@ export function renderBackboneSVG(bbState, guidedFocusIds = null) {
   `;
 }
 
-export function renderBackboneView(bbState, weakConcepts, watchedVideos = {}) {
-  const { mode, overlay, selectedNodeId, blankRevealed, blankGrades, guidedIdx, guidedChosen, activeVideoId, videosCollapsed } = bbState;
-
-  const watchedCount = BACKBONE_VIDEOS.filter((v) => watchedVideos[v.id]).length;
-  const activeVideo = BACKBONE_VIDEOS.find((v) => v.id === activeVideoId);
-
-  const videosPanelHtml = `
-    <div class="card" style="margin-bottom:1rem; padding:0.85rem 1rem;">
-      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
-        <div style="display:flex; align-items:center; gap:0.55rem; flex-wrap:wrap;">
-          <strong style="font-size:0.94rem;">🎬 Companion Video Lectures</strong>
-          <span class="badge badge-common">${watchedCount}/${BACKBONE_VIDEOS.length} Watched</span>
-          <span style="font-size:0.78rem; color:var(--text-muted);">Watch inline while tracing the Backbone Sheet below, or open in YouTube</span>
-        </div>
-        <button type="button" class="btn btn-sm" data-action="bb-toggle-videos-panel">
-          ${videosCollapsed ? 'Show Lectures ▼' : 'Minimize ▲'}
-        </button>
-      </div>
-
-      ${
-        videosCollapsed
-          ? ''
-          : `
-          <div class="grid-3" style="margin-top:0.8rem;">
-            ${BACKBONE_VIDEOS.map((v) => {
-              const isPlaying = activeVideoId === v.id;
-              const isWatched = Boolean(watchedVideos[v.id]);
-              return `
-                <div class="video-card ${isPlaying ? 'is-playing' : ''}">
-                  <div>
-                    <div style="display:flex; justify-content:space-between; align-items:center; gap:0.35rem; margin-bottom:0.35rem;">
-                      <span class="badge ${v.badgeClass}">${esc(v.tag)}</span>
-                      <span class="mono" style="font-size:0.73rem; color:var(--text-muted);">${esc(v.duration)}</span>
-                    </div>
-                    <div style="font-weight:800; font-size:0.92rem; line-height:1.3;">${esc(v.title)}</div>
-                    <div style="font-size:0.77rem; color:var(--accent); font-weight:600; margin:0.15rem 0 0.4rem;">${esc(v.channel)}</div>
-                    <p style="margin:0; font-size:0.8rem; color:var(--text-muted); line-height:1.45;">${esc(v.summary)}</p>
-                  </div>
-
-                  <div style="display:flex; flex-wrap:wrap; gap:0.38rem; margin-top:0.75rem; padding-top:0.65rem; border-top:1px solid var(--border);">
-                    <button type="button" class="btn btn-sm ${isPlaying ? 'btn-danger-soft' : 'btn-accent'}"
-                      data-action="bb-play-video" data-vid="${v.id}" data-overlay="${v.overlay}">
-                      ${isPlaying ? '⏹ Close Player' : '▶ Watch Inline'}
-                    </button>
-                    <a href="${esc(v.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">
-                      ↗ YouTube
-                    </a>
-                    <button type="button" class="btn btn-sm ${isWatched ? 'btn-success-soft' : ''}"
-                      data-action="bb-toggle-watched" data-vid="${v.id}" title="Mark lecture watched">
-                      ${isWatched ? '✓ Watched' : 'Mark Watched'}
-                    </button>
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-
-          ${
-            activeVideo
-              ? `
-              <div class="video-player-drawer">
-                <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem; margin-bottom:0.55rem;">
-                  <div style="font-size:0.85rem;">
-                    <strong>Now Playing:</strong> ${esc(activeVideo.title)} <span style="color:var(--text-muted);">(${esc(activeVideo.channel)}) &mdash; Cascade spotlight synced below ↓</span>
-                  </div>
-                  <div style="display:flex; gap:0.4rem;">
-                    <a href="${esc(activeVideo.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm">↗ Open on YouTube</a>
-                    <button type="button" class="btn btn-sm" data-action="bb-close-video">Close ✕</button>
-                  </div>
-                </div>
-                <div class="video-embed-wrap">
-                  <iframe
-                    src="https://www.youtube-nocookie.com/embed/${esc(activeVideo.videoId)}?rel=0"
-                    title="${esc(activeVideo.title)}"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                    allowfullscreen
-                    loading="lazy"
-                  ></iframe>
-                </div>
-              </div>
-            `
-              : ''
-          }
-        `
-      }
-    </div>
-  `;
+export function renderBackboneView(bbState, weakConcepts) {
+  const { mode, overlay, selectedNodeId, blankRevealed, blankGrades, guidedIdx, guidedChosen } = bbState;
 
   const weakEntries = Object.entries(weakConcepts || {})
     .filter(([, w]) => w > 0)
@@ -279,14 +215,14 @@ export function renderBackboneView(bbState, weakConcepts, watchedVideos = {}) {
       ? `
       <div class="callout callout-danger" style="margin-bottom:1rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
         <div>
-          <strong>🔥 Targeted Repetition Queue (${weakEntries.length} Difficult Concept${weakEntries.length === 1 ? '' : 's'})</strong>
+          <strong>Targeted Repetition Queue (${weakEntries.length} Difficult Concept${weakEntries.length === 1 ? '' : 's'})</strong>
           <div style="display:flex; flex-wrap:wrap; gap:0.35rem; margin-top:0.4rem;">
             ${weakEntries
               .map(([tag, w]) => `<span class="badge badge-danger">${esc(CONCEPT_LABELS[tag] || tag)} &middot; ${w}</span>`)
               .join('')}
           </div>
         </div>
-        <button type="button" class="btn btn-sm btn-danger-soft" data-action="drill-weak-spots">⚡ Drill Weak Spots Now</button>
+        <button type="button" class="btn btn-sm btn-danger-soft" data-action="drill-weak-spots">Drill Weak Spots Now</button>
       </div>
     `
       : '';
@@ -301,14 +237,14 @@ export function renderBackboneView(bbState, weakConcepts, watchedVideos = {}) {
     ${weakAlertHtml}
     <div class="section-header">
       <div>
-        <h2 class="section-title">Backbone Study Sheet — TENET of Hematology</h2>
-        <p class="section-subtitle">Your unified one-page spine: Cascade + Thrombin Burst + Vitamin K + Blood Products + Transfusion Thresholds</p>
+        <h2 class="section-title">Backbone Study Sheet</h2>
+        <p class="section-subtitle">The cascade, vitamin K, blood products and transfusion thresholds on one page.</p>
       </div>
       <div class="segmented">
-        <button type="button" class="seg-btn ${mode === 'blueprint' ? 'active' : ''}" data-action="bb-set-mode" data-mode="blueprint">👁 Study Blueprint</button>
-        <button type="button" class="seg-btn ${mode === 'blank' ? 'active' : ''}" data-action="bb-set-mode" data-mode="blank">✍️ Blank-Sheet Recall</button>
-        <button type="button" class="seg-btn ${mode === 'guided' ? 'active' : ''}" data-action="bb-set-mode" data-mode="guided">🎯 7-Step Builder</button>
-        <button type="button" class="seg-btn ${mode === 'kinetics' ? 'active' : ''}" data-action="bb-set-mode" data-mode="kinetics">⏳ Half-Lives</button>
+        <button type="button" class="seg-btn ${mode === 'blueprint' ? 'active' : ''}" data-action="bb-set-mode" data-mode="blueprint">Study</button>
+        <button type="button" class="seg-btn ${mode === 'blank' ? 'active' : ''}" data-action="bb-set-mode" data-mode="blank">Blank-Sheet Recall</button>
+        <button type="button" class="seg-btn ${mode === 'guided' ? 'active' : ''}" data-action="bb-set-mode" data-mode="guided">7-Step Builder</button>
+        <button type="button" class="seg-btn ${mode === 'kinetics' ? 'active' : ''}" data-action="bb-set-mode" data-mode="kinetics">Half-Lives</button>
       </div>
     </div>
   `;
@@ -434,46 +370,51 @@ export function renderBackboneView(bbState, weakConcepts, watchedVideos = {}) {
   const selectedNode = BACKBONE_SVG_NODES.find((n) => n.id === selectedNodeId);
   const isBlank = mode === 'blank';
 
-  const overlayButtons = [
-    { id: 'all', label: 'Full Sheet' },
-    { id: 'burst', label: '⚡ Thrombin Burst' },
-    { id: 'vitk', label: '💊 Warfarin (2+7=9,10)' },
-    { id: 'cryo', label: '🧪 Cryo (Fib, XIII, VIII, vWF)' },
-    { id: 'pcc', label: '💉 PCC (2, 7, 9, 10)' },
-    { id: 'ffp', label: '🩸 FFP (All / FV & FXI)' }
+  const overlayGroups = [
+    { name: 'Highlight', items: [
+      { id: 'all', label: 'Full sheet' },
+      { id: 'burst', label: 'Thrombin burst' },
+      { id: 'vitk', label: 'Warfarin (2, 7, 9, 10)' },
+      { id: 'cryo', label: 'Cryo' },
+      { id: 'pcc', label: 'PCC' },
+      { id: 'ffp', label: 'FFP' }
+    ] },
+    { name: 'Lens', items: Object.entries(BACKBONE_LENSES).map(([id, l]) => ({ id, label: l.label })) }
   ];
+  const activeLens = BACKBONE_LENSES[overlay];
 
   const topToolbar = isBlank
     ? `
       <div class="callout" style="margin-bottom:0.9rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
         <div>
-          <strong>✍️ Blank-Paper Recall Mode (${okCount}/${totalBlankItems} Knew Cold &middot; ${gradedCount} Checked)</strong>
+          <strong>Blank-sheet recall: ${okCount}/${totalBlankItems} known &middot; ${gradedCount} checked</strong>
           <div style="font-size:0.83rem; color:var(--text-muted);">
-            Walk down your sheet from top to bottom: mentally recall each factor, formula, product recipe, and transfusion cutoff, then click to check &amp; self-grade!
+            Recall each factor, formula, product and threshold from top to bottom, then reveal and grade yourself.
           </div>
         </div>
         <div style="display:flex; gap:0.45rem;">
-          <button type="button" class="btn btn-sm" data-action="bb-reset-blank">Mask All (Fresh Sheet)</button>
-          <button type="button" class="btn btn-sm" data-action="bb-reveal-all-blank">Reveal Entire Sheet</button>
+          <button type="button" class="btn btn-sm" data-action="bb-reset-blank">Mask all</button>
+          <button type="button" class="btn btn-sm" data-action="bb-reveal-all-blank">Reveal all</button>
         </div>
       </div>
     `
     : `
-      <div class="card" style="margin-bottom:0.9rem; padding:0.7rem 0.9rem; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.5rem;">
-        <div style="display:flex; flex-wrap:wrap; gap:0.35rem; align-items:center;">
-          <span style="font-size:0.78rem; font-weight:700; color:var(--text-muted); margin-right:0.25rem;">Spotlight Layer:</span>
-          ${overlayButtons
-            .map(
-              (b) => `
-              <button type="button" class="btn btn-sm ${overlay === b.id ? 'btn-accent' : ''}"
-                data-action="bb-set-overlay" data-overlay="${b.id}">
-                ${esc(b.label)}
-              </button>
-            `
-            )
-            .join('')}
-        </div>
-        <span style="font-size:0.78rem; color:var(--text-muted);">Click any circle or blood product to inspect</span>
+      <div class="card bb-toolbar">
+        ${overlayGroups
+          .map(
+            (g) => `
+            <div class="bb-toolbar-row">
+              <span class="bb-toolbar-label">${g.name}</span>
+              ${g.items
+                .map(
+                  (b) => `<button type="button" class="chip-btn ${overlay === b.id ? 'active' : ''}" data-action="bb-set-overlay" data-overlay="${b.id}">${esc(b.label)}</button>`
+                )
+                .join('')}
+            </div>
+          `
+          )
+          .join('')}
+        ${activeLens ? `<p class="bb-lens-text"><strong>${esc(activeLens.label)}:</strong> ${esc(activeLens.text)}</p>` : `<p class="bb-lens-text">Tap any circle to inspect it.</p>`}
       </div>
     `;
 
@@ -489,14 +430,14 @@ export function renderBackboneView(bbState, weakConcepts, watchedVideos = {}) {
             isBlank
               ? `
               <div style="display:flex; gap:0.4rem; flex-shrink:0;">
-                <button type="button" class="btn btn-sm btn-success-soft" data-action="bb-grade-item" data-id="${selectedNode.id}" data-concept="${selectedNode.conceptTag}" data-ok="1">✓ Knew It</button>
-                <button type="button" class="btn btn-sm btn-danger-soft" data-action="bb-grade-item" data-id="${selectedNode.id}" data-concept="${selectedNode.conceptTag}" data-ok="0">✗ Missed (Repeat)</button>
+                <button type="button" class="btn btn-sm btn-success-soft" data-action="bb-grade-item" data-id="${selectedNode.id}" data-concept="${selectedNode.conceptTag}" data-ok="1">Knew it</button>
+                <button type="button" class="btn btn-sm btn-danger-soft" data-action="bb-grade-item" data-id="${selectedNode.id}" data-concept="${selectedNode.conceptTag}" data-ok="0">Missed</button>
               </div>
             `
               : `
               <button type="button" class="btn btn-sm ${weakConcepts[selectedNode.conceptTag] ? 'btn-danger-soft' : ''}"
                 data-action="bookmark-concept" data-concept="${selectedNode.conceptTag}">
-                ${weakConcepts[selectedNode.conceptTag] ? '🔥 Flagged Difficult' : '📌 Flag Difficult'}
+                ${weakConcepts[selectedNode.conceptTag] ? 'Flagged as difficult' : 'Flag as difficult'}
               </button>
             `
           }
@@ -506,12 +447,13 @@ export function renderBackboneView(bbState, weakConcepts, watchedVideos = {}) {
     : '';
 
   // Render Bottom Half of the Sheet (Mechanisms, Blood Products, Transfusion Thresholds)
-  const bottomSectionsHtml = BACKBONE_SHEET_ITEMS.map((sec) => {
+  const bottomSectionsHtml = BACKBONE_SHEET_ITEMS.map((sec, secIdx) => {
     return `
-      <div style="margin-top:1.35rem;">
-        <h3 style="margin:0 0 0.65rem; font-size:1rem; letter-spacing:-0.01em; color:var(--accent); text-transform:uppercase;">
-          ${esc(sec.section)}
-        </h3>
+      <details class="sheet-section" ${secIdx === 0 || isBlank ? 'open' : ''}>
+        <summary>
+          <span>${esc(sec.section)}</span>
+          <span class="sheet-section-count">${sec.items.length} items</span>
+        </summary>
         <div class="grid-2">
           ${sec.items
             .map((item) => {
@@ -534,7 +476,7 @@ export function renderBackboneView(bbState, weakConcepts, watchedVideos = {}) {
                     <strong style="font-size:0.93rem;">${esc(item.label)}</strong>
                     ${
                       item.overlay && !isBlank
-                        ? `<span class="badge badge-common">Highlight Cascade ↑</span>`
+                        ? `<span class="badge">Highlight ↑</span>`
                         : grade === 'ok'
                         ? `<span class="badge badge-success">✓ Recalled</span>`
                         : grade === 'miss'
@@ -556,8 +498,8 @@ export function renderBackboneView(bbState, weakConcepts, watchedVideos = {}) {
                         isBlank
                           ? `
                           <div style="margin-top:0.6rem; display:flex; gap:0.4rem;">
-                            <button type="button" class="btn btn-sm btn-success-soft" data-action="bb-grade-item" data-id="${item.id}" data-concept="${item.conceptTag}" data-ok="1">✓ Knew It</button>
-                            <button type="button" class="btn btn-sm btn-danger-soft" data-action="bb-grade-item" data-id="${item.id}" data-concept="${item.conceptTag}" data-ok="0">✗ Missed (Repeat)</button>
+                            <button type="button" class="btn btn-sm btn-success-soft" data-action="bb-grade-item" data-id="${item.id}" data-concept="${item.conceptTag}" data-ok="1">Knew it</button>
+                            <button type="button" class="btn btn-sm btn-danger-soft" data-action="bb-grade-item" data-id="${item.id}" data-concept="${item.conceptTag}" data-ok="0">Missed</button>
                           </div>
                         `
                           : ''
@@ -575,18 +517,37 @@ export function renderBackboneView(bbState, weakConcepts, watchedVideos = {}) {
             })
             .join('')}
         </div>
-      </div>
+      </details>
     `;
   }).join('');
 
+  const hooksHtml = isBlank
+    ? ''
+    : `
+      <details class="sheet-section">
+        <summary><span>Memory hooks</span><span class="sheet-section-count">${MNEMONICS.length} items</span></summary>
+        <div class="grid-2">
+          ${MNEMONICS.map(
+            (m) => `
+            <div class="card" style="padding:0.9rem 1rem;">
+              <div style="font-size:0.75rem; color:var(--text-muted); font-weight:600; margin-bottom:0.2rem;">${esc(m.tag)}</div>
+              <strong style="font-size:0.93rem;">${esc(m.title)}</strong>
+              <div style="margin-top:0.35rem; font-size:0.84rem; color:var(--text-muted); line-height:1.5;">${esc(m.body)}</div>
+            </div>
+          `
+          ).join('')}
+        </div>
+      </details>
+    `;
+
   return `
     ${headerHtml}
-    ${videosPanelHtml}
     ${topToolbar}
     <div class="card" style="padding:0.8rem;">
       ${renderBackboneSVG(bbState)}
     </div>
     ${inspectorDrawer}
     ${bottomSectionsHtml}
+    ${hooksHtml}
   `;
 }

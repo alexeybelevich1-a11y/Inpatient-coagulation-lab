@@ -314,7 +314,7 @@ button {
   background: var(--bg-elevated);
   border-top: 1px solid var(--border);
   padding: 0.35rem 0.25rem calc(0.35rem + env(safe-area-inset-bottom));
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 0.15rem;
 }
 
@@ -351,8 +351,13 @@ button {
     display: grid;
   }
   .brand-subtitle,
-  .pill-offline {
-    display: none;
+  .pill-offline,
+  .pill-mastery,
+  #install-btn {
+    display: none !important; /* install stays available in Settings */
+  }
+  .topbar-actions {
+    flex-wrap: nowrap;
   }
 }
 
@@ -529,28 +534,14 @@ button {
   border: 1px solid transparent;
 }
 
-.badge-intrinsic {
-  background: var(--intrinsic-soft);
-  color: var(--intrinsic);
-  border-color: rgba(251, 113, 133, 0.32);
-}
-
-.badge-extrinsic {
-  background: var(--extrinsic-soft);
-  color: var(--extrinsic);
-  border-color: rgba(251, 191, 36, 0.32);
-}
-
-.badge-common {
-  background: var(--common-soft);
-  color: var(--common);
-  border-color: rgba(56, 189, 248, 0.32);
-}
-
+.badge,
+.badge-intrinsic,
+.badge-extrinsic,
+.badge-common,
 .badge-cross {
-  background: var(--cross-soft);
-  color: var(--cross);
-  border-color: rgba(192, 132, 252, 0.32);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  border-color: var(--border);
 }
 
 .badge-success {
@@ -724,9 +715,8 @@ button {
 }
 
 .ehr-labs th {
-  font-size: 0.74rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-size: 0.78rem;
+  font-weight: 600;
   color: var(--text-muted);
   background: var(--surface-subtle);
 }
@@ -987,53 +977,6 @@ kbd {
   animation: dashFlow 0.75s linear infinite;
 }
 
-/* Companion Video Cards & Inline Responsive Player */
-.video-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 0.85rem;
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
-  border: 1.5px solid var(--border);
-  transition: border-color 0.15s ease, transform 0.15s ease;
-}
-
-.video-card:hover {
-  border-color: var(--border-strong);
-}
-
-.video-card.is-playing {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
-}
-
-.video-player-drawer {
-  margin-top: 0.9rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--border);
-}
-
-.video-embed-wrap {
-  position: relative;
-  width: 100%;
-  max-width: 780px;
-  margin: 0 auto;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  background: #000;
-}
-
-.video-embed-wrap iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
 /* Heparin Drips Bedside Learning Lab */
 .hep-shell {
   display: grid;
@@ -1252,3 +1195,121 @@ kbd {
     color: #111 !important;
   }
 }
+
+/* =========================================================================
+   Hemostasis, Step by Step (embedded tutor)
+   ========================================================================= */
+.hemo-frame {
+  display: block;
+  width: 100%;
+  height: 85vh; /* replaced by the content height once loaded */
+  border: 0;
+  background: transparent;
+}
+
+/* Learn: start-here path, doubles as the Learn sub-navigation */
+.learn-path {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  overflow-x: auto;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.15rem;
+}
+.learn-step {
+  flex: 1 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-elevated);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+}
+.learn-step:hover { border-color: var(--border-strong); }
+.learn-step.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.learn-step-num {
+  flex: none;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}
+.learn-step.active .learn-step-num { background: var(--accent); color: var(--accent-text); }
+.learn-step-text { display: flex; flex-direction: column; line-height: 1.25; }
+.learn-step-text strong { font-size: 0.9rem; }
+.learn-step-text small { font-size: 0.75rem; color: var(--text-muted); white-space: nowrap; }
+.learn-step-sep { color: var(--text-dim); flex: none; }
+@media (max-width: 780px) {
+  .learn-step { flex: none; padding: 0.45rem 0.7rem; }
+  .learn-step-sep { display: none; }
+}
+
+/* Recall filters under the mode switch */
+.filter-row { margin: -0.4rem 0 1rem; }
+
+/* Backbone highlight / lens toolbar */
+.bb-toolbar { margin-bottom: 0.9rem; padding: 0.75rem 0.9rem; display: flex; flex-direction: column; gap: 0.45rem; }
+.bb-toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+.bb-toolbar-label { width: 4.6rem; font-size: 0.78rem; font-weight: 600; color: var(--text-muted); }
+.chip-btn {
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+.chip-btn:hover { color: var(--text); border-color: var(--border-strong); }
+.chip-btn.active { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.bb-lens-text { margin: 0.15rem 0 0; font-size: 0.83rem; color: var(--text-muted); line-height: 1.5; }
+
+.mobile-tab-icon { display: block; }
+@media (max-width: 780px) {
+  .bb-toolbar-label { width: 100%; }
+}
+
+/* Collapsible Backbone sheet sections */
+.sheet-section {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+.sheet-section > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.sheet-section > summary::-webkit-details-marker { display: none; }
+.sheet-section > summary::after {
+  content: '▾';
+  color: var(--text-muted);
+  transition: transform 0.15s;
+}
+.sheet-section:not([open]) > summary::after { transform: rotate(-90deg); }
+.sheet-section-count {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.sheet-section > .grid-2 { padding: 0 1rem 1rem; }

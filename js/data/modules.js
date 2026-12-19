@@ -8,7 +8,7 @@ export const MODULES = [
     pearls: [
       {
         heading: 'The Y-Shaped Inpatient Map',
-        text: 'Stop memorizing linear charts. Anchor on Factor X at the center: Extrinsic (TF + VII) enters from the right (measured by PT/INR); Intrinsic (XII → XI → IX + VIII) enters from the left (measured by aPTT); Common (X + V → II → I) forms the trunk (measured by BOTH). Factor XIII cross-links fibrin AFTER the timer stops — so PT and aPTT miss it completely.'
+        text: 'Stop memorizing linear charts. Anchor on Factor X at the center: Extrinsic (TF + VII) enters from the right (measured by PT/INR); Intrinsic (XII → XI → IX + VIII) enters from the left (measured by aPTT); Common (X + V → II → I) forms the trunk (measured by both). Factor XIII cross-links fibrin after the timer stops — so PT and aPTT miss it completely.'
       },
       {
         heading: 'Why Half-Lives Dictate Bedside Decisions',
@@ -16,7 +16,7 @@ export const MODULES = [
       },
       {
         heading: 'The Endothelial Exception (Factor VIII & vWF)',
-        text: 'Almost all clotting factors come from hepatocytes EXCEPT Factor VIII (vascular/sinusoidal endothelium) and vWF (endothelial Weibel-Palade bodies + megakaryocytes). That single fact explains why Factor VIII stays normal/elevated in end-stage cirrhosis AND why DDAVP works by squeezing endothelial stores of vWF + FVIII.'
+        text: 'Almost all clotting factors come from hepatocytes except Factor VIII (vascular/sinusoidal endothelium) and vWF (endothelial Weibel-Palade bodies + megakaryocytes). That single fact explains why Factor VIII stays normal/elevated in end-stage cirrhosis and why DDAVP works by squeezing endothelial stores of vWF + FVIII.'
       }
     ],
     checkpoint: [
@@ -57,11 +57,11 @@ export const MODULES = [
     pearls: [
       {
         heading: 'Always Rule Out Pre-Analytical & Drug Artifacts First',
-        text: 'Before ordering $2,000 of factor assays for an isolated aPTT of 95s: (1) Confirm a peripheral venipuncture (not a heparin-flushed PICC/central line), (2) Check Thrombin Time or Heparinase if UFH/dabigatran is suspected, and (3) Remember polycythemia (Hct >55%) underfills citrate Ratio → excess citrate chelates assay calcium → false PT/aPTT prolongation!'
+        text: 'Before ordering $2,000 of factor assays for an isolated aPTT of 95s: (1) Confirm a peripheral venipuncture (not a heparin-flushed PICC/central line), (2) Check Thrombin Time or Heparinase if UFH/dabigatran is suspected, and (3) Remember polycythemia (Hct >55%) underfills citrate Ratio → excess citrate chelates assay calcium → false PT/aPTT prolongation.'
       },
       {
-        heading: 'The 1:1 Mixing Study Golden Rule (0h AND 2h at 37°C)',
-        text: 'Mixing 50% patient plasma + 50% normal pooled plasma brings any deficient factor to ≥50% — enough to normalize PT/aPTT. CRITICAL TRAP: Acquired Factor VIII autoantibodies are time- and temperature-dependent! The immediate (0h) mix often corrects or nearly corrects, then re-prolongs after 2 hours at 37°C.'
+        heading: 'The 1:1 Mixing Study Golden Rule (0h and 2h at 37°C)',
+        text: 'Mixing 50% patient plasma + 50% normal pooled plasma brings any deficient factor to ≥50% — enough to normalize PT/aPTT. Critical TRAP: Acquired Factor VIII autoantibodies are time- and temperature-dependent. The immediate (0h) mix often corrects or nearly corrects, then re-prolongs after 2 hours at 37°C.'
       },
       {
         heading: 'Inhibitor Split: Bleeding vs. Clotting Phenotype',
@@ -116,20 +116,20 @@ export const MODULES = [
     pearls: [
       {
         heading: 'Mucosal (Primary) vs. Deep Tissue/Joint (Secondary) Bleeding',
-        text: 'Epistaxis, gingival oozing, menorrhagia, and immediate post-cut bleeding scream Primary Hemostasis (platelets, vWD, uremia). Deep muscle hematomas (iliopsoas femoral neuropathy!), hemarthroses, and delayed surgical re-bleeding scream Secondary Coagulation (Factors VIII, IX, XIII, inhibitors).'
+        text: 'Epistaxis, gingival oozing, menorrhagia, and immediate post-cut bleeding scream Primary Hemostasis (platelets, vWD, uremia). Deep muscle hematomas (iliopsoas femoral neuropathy), hemarthroses, and delayed surgical re-bleeding scream Secondary Coagulation (Factors VIII, IX, XIII, inhibitors).'
       },
       {
         heading: 'DDAVP (Desmopressin): Indications & Three Deadly Traps',
-        text: 'DDAVP (0.3 mcg/kg IV/SC) dumps endothelial vWF + FVIII (3–5x rise in 30–60 min) for Type 1 vWD, mild Hemophilia A, and uremic bleeding. TRAPS: (1) Tachyphylaxis after 2–3 doses (stores depleted), (2) Severe hyponatremia/seizures (restrict free water!), and (3) Contraindicated in Type 2B vWD (hyper-adhesive mutant vWF clumps platelets → worsening thrombocytopenia) and useless in Type 3 vWD / Hemophilia B.'
+        text: 'DDAVP (0.3 mcg/kg IV/SC) dumps endothelial vWF + FVIII (3–5x rise in 30–60 min) for Type 1 vWD, mild Hemophilia A, and uremic bleeding. TRAPS: (1) Tachyphylaxis after 2–3 doses (stores depleted), (2) Severe hyponatremia/seizures (restrict free water), and (3) Contraindicated in Type 2B vWD (hyper-adhesive mutant vWF clumps platelets → worsening thrombocytopenia) and useless in Type 3 vWD / Hemophilia B.'
       },
       {
         heading: 'Managing High-Titer Factor VIII Inhibitors (>5 Bethesda Units)',
-        text: 'In Acquired Hemophilia A (or congenital hemophilia with high-titer inhibitor >5 BU), standard FVIII concentrates get neutralized instantly. Stop acute bleeding with bypassing agents — rFVIIa (NovoSeven) or aPCC (FEIBA) — or recombinant porcine FVIII, AND start inhibitor eradication (corticosteroids ± rituximab/cyclophosphamide).'
+        text: 'In Acquired Hemophilia A (or congenital hemophilia with high-titer inhibitor >5 BU), standard FVIII concentrates get neutralized instantly. Stop acute bleeding with bypassing agents — rFVIIa (NovoSeven) or aPCC (FEIBA) — or recombinant porcine FVIII, and start inhibitor eradication (corticosteroids ± rituximab/cyclophosphamide).'
       }
     ],
     checkpoint: [
       {
-        q: 'In which disorder is DDAVP (desmopressin) CONTRAINDICATED or ineffective for acute bleeding?',
+        q: 'In which disorder is DDAVP (desmopressin) contraindicated or ineffective for acute bleeding?',
         options: [
           'Mild Type 1 von Willebrand disease before dental extraction',
           'Uremic platelet dysfunction with active GI angiodysplasia bleed',
@@ -170,15 +170,15 @@ export const MODULES = [
     pearls: [
       {
         heading: 'Why the INR Lies in Cirrhosis ("Rebalanced Hemostasis")',
-        text: 'PT/INR only measures procoagulant loss (VII, X, V, II) and ignores the simultaneous drop in hepatic Protein C, Protein S, and Antithrombin PLUS massive elevation of endothelial vWF and Factor VIII! Stable cirrhotics with INR 2.2 are NOT auto-anticoagulated — prophylactic FFP before paracentesis/EGD fails to normalize INR (<1.7) and spikes portal venous pressure, worsening variceal bleeding!'
+        text: 'PT/INR only measures procoagulant loss (VII, X, V, II) and ignores the simultaneous drop in hepatic Protein C, Protein S, and Antithrombin plus massive elevation of endothelial vWF and Factor VIII. Stable cirrhotics with INR 2.2 are not auto-anticoagulated — prophylactic FFP before paracentesis/EGD fails to normalize INR (<1.7) and spikes portal venous pressure, worsening variceal bleeding.'
       },
       {
         heading: 'Bedside Split: Decompensated Cirrhosis vs. Acute DIC',
-        text: 'Both show ↑ PT, ↑ aPTT, ↑ D-dimer, and ↓ Platelets. Look at three tie-breakers: (1) Factor VIII is NORMAL/HIGH in cirrhosis vs LOW in acute DIC; (2) Fibrinogen in stable cirrhosis stays >120–150 mg/dL until end-stage, whereas acute DIC rapidly crashes fibrinogen (<100 mg/dL); (3) Serial labs in DIC change hour-by-hour with schistocytes on smear.'
+        text: 'Both show ↑ PT, ↑ aPTT, ↑ D-dimer, and ↓ Platelets. Look at three tie-breakers: (1) Factor VIII is normal/high in cirrhosis vs low in acute DIC; (2) Fibrinogen in stable cirrhosis stays >120–150 mg/dL until end-stage, whereas acute DIC rapidly crashes fibrinogen (<100 mg/dL); (3) Serial labs in DIC change hour-by-hour with schistocytes on smear.'
       },
       {
         heading: 'Two High-Yield Inpatient Zebras: Superwarfarins & AL Amyloidosis',
-        text: '(1) Unexplained PT >60s + aPTT >80s correcting on 1:1 mix with low II, VII, IX, X that rebounds days after IV Vit K = Brodifacoum (rat poison / tainted synthetic cannabinoids) → requires weeks/months of high-dose PO Vitamin K1. (2) Nephrotic syndrome + periorbital purpura + combined PT/aPTT prolongation = AL Amyloidosis adsorbing Factor X onto splenic/hepatic amyloid fibrils!'
+        text: '(1) Unexplained PT >60s + aPTT >80s correcting on 1:1 mix with low II, VII, IX, X that rebounds days after IV Vit K = Brodifacoum (rat poison / tainted synthetic cannabinoids) → requires weeks/months of high-dose PO Vitamin K1. (2) Nephrotic syndrome + periorbital purpura + combined PT/aPTT prolongation = AL Amyloidosis adsorbing Factor X onto splenic/hepatic amyloid fibrils.'
       }
     ],
     checkpoint: [
@@ -199,7 +199,7 @@ export const MODULES = [
         options: [
           'Transfuse 4 units FFP to target INR <1.5',
           'Give 4-Factor PCC 25 units/kg',
-          'Proceed with paracentesis WITHOUT prophylactic FFP or platelet transfusion',
+          'Proceed with paracentesis without prophylactic FFP or platelet transfusion',
           'Transfuse 10 units Cryoprecipitate'
         ],
         correct: 2,
@@ -229,11 +229,11 @@ export const MODULES = [
     pearls: [
       {
         heading: '4-Factor PCC vs. FFP in Warfarin Emergencies',
-        text: 'For life-threatening warfarin bleeding (ICH, massive GI bleed), 4F-PCC (25–50 U/kg based on INR & weight) reverses INR in 10–15 minutes in <100 mL volume vs 1–2 liters of FFP taking hours. ALWAYS co-administer IV Vitamin K 10 mg (over 20–30 min) so hepatic synthesis takes over before exogenous Factor VII wears off at 6h! Caveat: Kcentra contains trace heparin → contraindicated in recent HIT!'
+        text: 'For life-threatening warfarin bleeding (ICH, massive GI bleed), 4F-PCC (25–50 U/kg based on INR & weight) reverses INR in 10–15 minutes in <100 mL volume vs 1–2 liters of FFP taking hours. Always co-administer IV Vitamin K 10 mg (over 20–30 min) so hepatic synthesis takes over before exogenous Factor VII wears off at 6h. Caveat: Kcentra contains trace heparin → contraindicated in recent HIT.'
       },
       {
         heading: 'DOAC Reversal Without Guessing',
-        text: 'Routine PT and aPTT CANNOT safely "rule out" clinically significant apixaban or rivaroxaban levels! For life-threatening dabigatran (IIa) bleeds: Idarucizumab 5 g IV (plus dabigatran is ~60% dialyzable!). For life-threatening apixaban/rivaroxaban (Xa) bleeds: Andexanet alfa OR high-dose 4F-PCC (50 U/kg or 2,000 U fixed) — apixaban/rivaroxaban are highly protein-bound and NOT dialyzable.'
+        text: 'Routine PT and aPTT cannot safely "rule out" clinically significant apixaban or rivaroxaban levels. For life-threatening dabigatran (IIa) bleeds: Idarucizumab 5 g IV (plus dabigatran is ~60% dialyzable). For life-threatening apixaban/rivaroxaban (Xa) bleeds: Andexanet alfa OR high-dose 4F-PCC (50 U/kg or 2,000 U fixed) — apixaban/rivaroxaban are highly protein-bound and not dialyzable.'
       },
       {
         heading: 'When FFP & Cryoprecipitate Are Truly First-Line',
@@ -254,7 +254,7 @@ export const MODULES = [
         explanation: 'Kcentra contains small amounts of unfractionated heparin to prevent factor activation in the vial and is contraindicated in patients with recent HIT (<100 days / positive HIT antibodies).'
       },
       {
-        q: 'A patient taking apixaban (last dose 4 hours ago) arrives with a retroperitoneal bleed. PT is 12.4s (normal) and aPTT is 31s (normal). Which statement is TRUE?',
+        q: 'A patient taking apixaban (last dose 4 hours ago) arrives with a retroperitoneal bleed. PT is 12.4s (normal) and aPTT is 31s (normal). Which statement is true?',
         options: [
           'Normal PT and aPTT exclude clinically relevant apixaban activity',
           'Hemodialysis will remove >70% of apixaban within 3 hours',

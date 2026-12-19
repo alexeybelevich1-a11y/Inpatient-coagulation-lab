@@ -7,7 +7,7 @@ export const HEPARIN_REFS = [
   ['ASH · HIT guideline', 'https://pmc.ncbi.nlm.nih.gov/articles/PMC6258919/'],
   ['ASGE · Antithrombotics and GI endoscopy', 'https://www.asge.org/docs/default-source/education/practice_guidelines/doc-antithrombotics.pdf'],
   ['ISTH · Oral Xa inhibitor interference (2025)', 'https://www.sciencedirect.com/science/article/pii/S1538783625001254'],
-  ['UW Medicine · DOAC transition guideline', 'https://bpb-us-e1.wpmucdn.com/sites.uw.edu/dist/8/9473/files/2025/12/DOAC-TO-HEPARIN-TRANSITION-GUIDELINES-11.2025.pdf'],
+  ['UW Medicine · DOAC transition guideline', 'https://bpb-us-e1.wpmucdn.com/sites.uw.edu/dist/8/9473/files/2025/12/DOAC-TO-HEPARIN-transition-GUIDELINES-11.2025.pdf'],
   ['Ochsner · Adult anticoagulation reversal', 'https://professional.heart.org/-/media/files/professional/quality-improvement/hemorrhagic--stroke/hemorrhagic-stroke-toolkit-page/5_18_2021/anticoagulation-reversal-guideline-for-adults-5182021.pdf'],
   ['FDA · Heparin labeling', 'https://www.accessdata.fda.gov/drugsatfda_docs/label/2025/018916s083lbl.pdf'],
   ['DailyMed · Enoxaparin labeling', 'https://www.dailymed.nlm.nih.gov/dailymed/fda/fdaDrugXsl.cfm?setid=5017a927-2a24-4f27-89f9-27c805bf7d59&type=display'],
@@ -332,7 +332,7 @@ export const HEPARIN_LESSONS = [
         ],
         correct: 2,
         conceptTag: 'hit-management',
-        why: 'High clinical suspicion: stop all heparin exposure (including flushes!) and start non-heparin anticoagulation pending testing.'
+        why: 'High clinical suspicion: stop all heparin exposure (including flushes) and start non-heparin anticoagulation pending testing.'
       },
       {
         stem: 'Which factor is especially useful for distinguishing immune HIT from other causes?',

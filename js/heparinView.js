@@ -143,7 +143,7 @@ export function renderHeparinView(hepUi, completedMap = {}) {
             `;
           }).join('')}
           <button type="button" class="hep-nav-btn ${page === 7 ? 'active' : ''}" data-action="hep-goto" data-page="7">
-            <span class="hep-num">📋</span>
+            <span class="hep-num">≡</span>
             <span>Bedside Quick Reference</span>
           </button>
         </nav>
@@ -178,7 +178,7 @@ export function renderHeparinView(hepUi, completedMap = {}) {
               From Factor Xa to the infusion pump: initiation boluses, anti-Xa vs. aPTT discordance, DOAC transitions, procedural holds, protamine reversal math, and 4Ts HIT escalation.
             </p>
           </div>
-          <button type="button" class="btn btn-sm" data-action="hep-goto" data-page="7">📋 Quick Reference</button>
+          <button type="button" class="btn btn-sm" data-action="hep-goto" data-page="7">Quick Reference</button>
         </div>
         <div style="margin-top:0.85rem; font-size:0.82rem; color:var(--text-muted); font-weight:600;">
           7 lessons &middot; ~36 minutes &middot; 14 practice questions &middot; 2 live dosing calculators
@@ -234,7 +234,7 @@ export function renderHeparinView(hepUi, completedMap = {}) {
             <h2 style="margin:0.3rem 0 0; font-size:1.4rem;">IV Heparin Drip — Quick Reference &amp; Handoff</h2>
           </div>
           <div style="display:flex; gap:0.5rem;">
-            <button type="button" class="btn btn-sm btn-accent" data-action="hep-print">🖨 Print Reference</button>
+            <button type="button" class="btn btn-sm btn-accent" data-action="hep-print">Print Reference</button>
             <button type="button" class="btn btn-sm" data-action="hep-goto" data-page="-1">&larr; Course Overview</button>
           </div>
         </div>
@@ -282,7 +282,7 @@ export function renderHeparinView(hepUi, completedMap = {}) {
       <div class="card" style="margin-bottom:1rem;">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.35rem;">
           <span class="badge badge-common">Lesson ${page + 1} of ${HEPARIN_LESSONS.length} &middot; ${esc(lesson.time)}</span>
-          <button type="button" class="btn btn-sm" data-action="hep-goto" data-page="7">📋 Quick Reference</button>
+          <button type="button" class="btn btn-sm" data-action="hep-goto" data-page="7">Quick Reference</button>
         </div>
         <h2 style="margin:0.2rem 0 0.25rem; font-size:1.45rem;">${esc(lesson.title)}</h2>
         <p style="margin:0 0 1rem; font-size:0.92rem; color:var(--text-muted);">${esc(lesson.desc)}</p>
