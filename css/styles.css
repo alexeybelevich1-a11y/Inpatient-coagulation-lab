@@ -987,53 +987,6 @@ kbd {
   animation: dashFlow 0.75s linear infinite;
 }
 
-/* Companion Video Cards & Inline Responsive Player */
-.video-card {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 0.85rem;
-  border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
-  border: 1.5px solid var(--border);
-  transition: border-color 0.15s ease, transform 0.15s ease;
-}
-
-.video-card:hover {
-  border-color: var(--border-strong);
-}
-
-.video-card.is-playing {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-soft);
-}
-
-.video-player-drawer {
-  margin-top: 0.9rem;
-  padding-top: 0.9rem;
-  border-top: 1px solid var(--border);
-}
-
-.video-embed-wrap {
-  position: relative;
-  width: 100%;
-  max-width: 780px;
-  margin: 0 auto;
-  aspect-ratio: 16 / 9;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  border: 1px solid var(--border-strong);
-  background: #000;
-}
-
-.video-embed-wrap iframe {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border: 0;
-}
-
 /* Heparin Drips Bedside Learning Lab */
 .hep-shell {
   display: grid;
@@ -1282,3 +1235,46 @@ kbd {
 @media print {
   .hemo-intro .btn { display: none; }
 }
+
+/* Nav groups: Learn | Practice | Reference */
+.nav-divider {
+  align-self: center;
+  width: 1px;
+  height: 1.1rem;
+  background: var(--border);
+  margin: 0 0.35rem;
+  flex: none;
+}
+
+/* Collapsible Backbone sheet sections */
+.sheet-section {
+  margin-top: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+}
+.sheet-section > summary {
+  list-style: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.8rem 1rem;
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+.sheet-section > summary::-webkit-details-marker { display: none; }
+.sheet-section > summary::after {
+  content: '▾';
+  color: var(--text-muted);
+  transition: transform 0.15s;
+}
+.sheet-section:not([open]) > summary::after { transform: rotate(-90deg); }
+.sheet-section-count {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.sheet-section > .grid-2 { padding: 0 1rem 1rem; }

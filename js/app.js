@@ -15,7 +15,7 @@ const state = new CourseState();
 // Ephemeral UI View State
 const ui = {
   tab: 'backbone',
-  expandedModuleId: 'mod-1',
+  expandedModuleId: null,
 
   // Backbone Study Sheet
   backbone: {
@@ -25,9 +25,7 @@ const ui = {
     blankRevealed: new Set(),
     blankGrades: {},
     guidedIdx: 0,
-    guidedChosen: null,
-    activeVideoId: null,
-    videosCollapsed: false
+    guidedChosen: null
   },
 
   // Heparin Drips Bedside Learning Lab
@@ -196,22 +194,7 @@ function renderCourseView() {
         </div>
       </div>
     `
-    : `
-      <div class="callout" style="margin-bottom: 1.25rem;">
-        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0.75rem;">
-          <div>
-            <strong>Adaptive Hospitalist Learning Loop Active</strong>
-            <div style="color:var(--text-muted); font-size:0.84rem; margin-top:0.15rem;">
-              Test yourself first in the <strong>Cascade Slot Sprint</strong>, <strong>Clinical Cases</strong>, or <strong>Active Recall Deck</strong>. Anything that trips you up will automatically populate your Difficult Concepts Queue for spaced repetition.
-            </div>
-          </div>
-          <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-            <button type="button" class="btn btn-accent btn-sm" data-action="go-cascade-quiz">Start Cascade Quiz</button>
-            <button type="button" class="btn btn-sm" data-action="go-cases">Open Clinical Cases</button>
-          </div>
-        </div>
-      </div>
-    `;
+    : '';
 
   const statsHtml = `
     <div class="grid-4" style="margin-bottom: 1.4rem;">
@@ -349,7 +332,7 @@ function renderCourseView() {
     <div class="section-header">
       <div>
         <h2 class="section-title">Structured Hospitalist Curriculum</h2>
-        <p class="section-subtitle">5 concise inpatient modules — read the bedside pearls, then test yourself immediately on the 3-question checkpoint</p>
+        <p class="section-subtitle">Five short modules. Read the pearls, then take the 3-question checkpoint.</p>
       </div>
     </div>
     ${modulesHtml}
@@ -1455,7 +1438,7 @@ function render() {
   const main = document.getElementById('app-main');
   if (!main) return;
 
-  if (ui.tab === 'backbone') main.innerHTML = renderBackboneView(ui.backbone, state.data.weakConcepts, state.data.watchedVideos);
+  if (ui.tab === 'backbone') main.innerHTML = renderBackboneView(ui.backbone, state.data.weakConcepts);
   else if (ui.tab === 'hemostasis') {
     // Keep the tutor iframe mounted across re-renders so it doesn't reload
     if (!document.getElementById('hemo-frame')) main.innerHTML = renderHemostasisView();
@@ -1550,31 +1533,6 @@ document.addEventListener('click', (e) => {
 
   switch (action) {
     // Backbone Study Sheet Actions
-    case 'bb-play-video': {
-      const vid = actionEl.dataset.vid;
-      if (ui.backbone.activeVideoId === vid) {
-        ui.backbone.activeVideoId = null;
-      } else {
-        ui.backbone.activeVideoId = vid;
-        if (actionEl.dataset.overlay) {
-          ui.backbone.overlay = actionEl.dataset.overlay;
-        }
-      }
-      render();
-      break;
-    }
-    case 'bb-close-video':
-      ui.backbone.activeVideoId = null;
-      render();
-      break;
-    case 'bb-toggle-watched':
-      state.toggleVideoWatched(actionEl.dataset.vid);
-      render();
-      break;
-    case 'bb-toggle-videos-panel':
-      ui.backbone.videosCollapsed = !ui.backbone.videosCollapsed;
-      render();
-      break;
     case 'bb-set-mode':
       ui.backbone.mode = actionEl.dataset.mode;
       render();

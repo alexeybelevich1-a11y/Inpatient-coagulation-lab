@@ -14,11 +14,7 @@ export function renderHemostasisView() {
       <div class="hemo-intro">
         <div>
           <h2 style="margin:0 0 0.25rem; font-size:1.25rem;">Hemostasis, Step by Step</h2>
-          <p style="margin:0; color:var(--text-muted); font-size:0.88rem; max-width:72ch;">
-            Animated vessel from injury to platelet plug, fibrin clot, containment and fibrinolysis &mdash;
-            plus a cascade map with lab and drug lenses, a PT/aPTT/platelet decoder, an antithrombotic drug map
-            and 8 bedside cases that link back to the physiology.
-          </p>
+          <p style="margin:0; color:var(--text-muted); font-size:0.88rem;">From injury to platelet plug, fibrin clot and fibrinolysis, with the bedside problem each step explains.</p>
         </div>
         <a class="btn btn-sm" href="${SRC}" target="_blank" rel="noopener">Open full screen &#8599;</a>
       </div>
