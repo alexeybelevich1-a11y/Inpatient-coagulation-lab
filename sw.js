@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hemeward-pwa-v9';
+const CACHE_NAME = 'hemeward-pwa-v10';
 
 const PRECACHE_URLS = [
   './',
